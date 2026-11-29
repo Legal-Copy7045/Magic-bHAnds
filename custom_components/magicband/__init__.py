@@ -470,9 +470,12 @@ def _handle_scan(hass: HomeAssistant, data: MagicBandData, tag_id: str, device_i
         entry["badges"] = [f"{b.icon} {b.name}" for b in badges]
     if camera := data.registry.reader_camera(device_id):
         # Optional: a picture of who tapped, from the camera linked to this reader (in the
-        # background, so the tap and any unlock aren't held up).
+        # background, so the tap and any unlock aren't held up). A Ring camera's picture comes
+        # from a recording newer than the one it had at the tap (snapshots.py).
+        before = snapshots.recording_id(hass, camera)
+
         async def _snapshot() -> None:
-            if snap := await snapshots.async_capture(hass, camera):
+            if snap := await snapshots.async_capture(hass, camera, before):
                 entry["snapshot"] = snap
                 data.history.changed()
                 async_dispatcher_send(hass, SIGNAL_UPDATED)

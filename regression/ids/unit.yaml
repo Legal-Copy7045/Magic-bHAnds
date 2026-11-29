@@ -1,6 +1,6 @@
 # Stable IDs for the integration tests (regression/integration/run.py). Append-only: never renumber or
 # reuse an ID. Renamed a test? Edit its line here to keep its ID.
-# highest issued: INT-246
+# highest issued: INT-248
 INT-001: "tests/test_beacons.py::test_parse"
 INT-002: "tests/test_beacons.py::test_real_beacons_make_two_bands"
 INT-003: "tests/test_beacons.py::test_nearby_goes_off_after_missed_beacons"
@@ -247,3 +247,5 @@ INT-243: "tests/test_features.py::test_saved_pairing_ends_are_capped_at_two_minu
 INT-244: "tests/test_sounds_lockout.py::test_own_sound_plays_at_once_with_band_scan_disabled"
 INT-245: "tests/test_beacons.py::test_device_config_entries_uses_the_single_entry_field_when_there_is_one"
 INT-246: "tests/test_features.py::test_a_reader_that_reconnects_gets_the_list_at_once"
+INT-247: "tests/test_features.py::test_ring_camera_pictures_wait_for_a_newer_recording"
+INT-248: "tests/test_features.py::test_a_tap_passes_the_cameras_recording_at_the_tap"

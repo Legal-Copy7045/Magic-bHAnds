@@ -9,10 +9,18 @@ Pictures are kept in ``<config>/magicbhands_snapshots/<YYYYMMDD>/<id>.jpg``
 (not ``www``, which is public), served by an authenticated view through
 short-lived signed links that only the admin-only history action hands out,
 and deleted after ``snapshot_days`` (default 30) or past MAX_SNAPSHOTS.
+
+Ring cameras have no live still in Home Assistant: their picture is the first
+frame of the camera's last recorded event, which can be hours old. For a camera
+like that (one with a ``last_video_id`` attribute), the picture is taken once
+Ring has finished the recording the tap's visitor started, up to FRESH_WAIT
+after the tap; if no newer recording arrives, the tap gets no picture rather
+than an old one.
 """
 
 from __future__ import annotations
 
+import asyncio
 from datetime import timedelta
 import logging
 from pathlib import Path
@@ -24,7 +32,8 @@ from aiohttp import web
 
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.components.http.auth import async_sign_path
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import Event, HomeAssistant, State, callback
+from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
 
 from .sounds import admin_or_signed
@@ -37,6 +46,8 @@ DEFAULT_DAYS = 30
 MAX_SNAPSHOTS = 3000
 SIGNED_FOR = timedelta(hours=1)
 SNAPSHOT_TIMEOUT = 15  # seconds; Ring live view can take a few
+FRESH_WAIT = 180  # seconds: Ring makes a recording ready a minute or two after the motion that started it
+LIVE = "live"  # recording_id() of a camera that shows what it sees now (no recordings)
 _ID = re.compile(r"^(\d{8})/([0-9a-f]{32})$")
 
 
@@ -49,9 +60,51 @@ def _path(hass: HomeAssistant, snap_id: str) -> Path | None:
     return _root(hass) / m.group(1) / f"{m.group(2)}.jpg" if m else None
 
 
-async def async_capture(hass: HomeAssistant, camera: str) -> str | None:
-    """Save a picture from `camera`; returns its id ("YYYYMMDD/hex"), or None if it failed."""
+def recording_id(hass: HomeAssistant, camera: str) -> object:
+    """The recording a recording-based camera (Ring) shows now, or LIVE for a camera with a live picture."""
+    state = hass.states.get(camera)
+    if state is None or "last_video_id" not in state.attributes:
+        return LIVE
+    return state.attributes.get("last_video_id")
+
+
+async def async_wait_new_recording(hass: HomeAssistant, camera: str, before: object, timeout: float = FRESH_WAIT) -> bool:
+    """Wait until `camera` has a recording newer than `before` (True), or `timeout` passes (False)."""
+    if before == LIVE:
+        return True
+
+    def fresh(state: State | None) -> bool:
+        return state is not None and state.attributes.get("last_video_id") not in (None, before)
+
+    if fresh(hass.states.get(camera)):
+        return True
+    done: asyncio.Future[bool] = hass.loop.create_future()
+
+    @callback
+    def _changed(event: Event) -> None:
+        if fresh(event.data.get("new_state")) and not done.done():
+            done.set_result(True)
+
+    unsub = async_track_state_change_event(hass, [camera], _changed)
+    try:
+        async with asyncio.timeout(timeout):
+            return await done
+    except TimeoutError:
+        return False
+    finally:
+        unsub()
+
+
+async def async_capture(hass: HomeAssistant, camera: str, before: object = LIVE) -> str | None:
+    """Save a picture from `camera`; returns its id ("YYYYMMDD/hex"), or None if it failed.
+
+    `before` is recording_id() at the tap: a recording-based camera's picture is taken only from a
+    newer recording (see the module docstring)."""
     from homeassistant.components.camera import async_get_image  # noqa: PLC0415 - only when a camera is set
+
+    if not await async_wait_new_recording(hass, camera, before):
+        _LOGGER.info("No new recording from %s within %d s of the tap: no picture for it", camera, FRESH_WAIT)
+        return None
 
     try:
         image = await async_get_image(hass, camera, timeout=SNAPSHOT_TIMEOUT)

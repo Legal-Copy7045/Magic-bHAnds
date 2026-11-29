@@ -3,6 +3,17 @@
 All notable changes to MagicbHAnds. The bridge firmware, reader firmware and
 Home Assistant integration share one version number.
 
+## [0.10.43] - 2026-11-29
+
+### Fixed
+- **Tap pictures from a Ring camera show who tapped**, not the same old
+  picture every time. Home Assistant's Ring camera has no live still: its
+  picture is the first frame of the camera's last recording, which could be
+  hours old. A tap now waits (in the background, up to 3 minutes) for the
+  recording the visitor's arrival starts and takes the picture from that; if
+  Ring records nothing new, the tap gets no picture. Other cameras are
+  unchanged (picture at the tap).
+
 ## [0.10.42] - 2026-11-27
 
 ### Fixed

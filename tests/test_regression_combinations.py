@@ -575,7 +575,7 @@ async def test_snapshot_view_needs_an_admin_or_a_signed_link(
     path.parent.mkdir(parents=True)
     path.write_bytes(b"\xff\xd8\xff fake jpeg")
 
-    async def fake_capture(hass_, camera):
+    async def fake_capture(hass_, camera, before=None):
         return snap_id
 
     monkeypatch.setattr(snapshots, "async_capture", fake_capture)
