@@ -679,7 +679,7 @@ def privacy_checks(tmp: Path) -> None:
         assert "Tracked file" not in proc.stdout and "::Binary content" not in proc.stdout.replace(
             "an added binary file: binary content", ""), out_of(proc)
 
-    @check("CI-045", F_PG, "ci.yml runs the privacy guard as the standard's reusable privacy.yml, pinned to v1.1.0 by "
+    @check("CI-045", F_PG, "ci.yml runs the privacy guard as the standard's reusable privacy.yml, pinned to v1.4.0 by "
            "commit: on pull requests (loaded from main, no private terms) and, with the private terms, only for pushes to "
            "main and Run workflow on main; the release waits for the private-terms check")
     def _():
@@ -937,8 +937,8 @@ def fab_checks() -> None:
 
 F_WF = "Release pipeline security (.github/workflows/ci.yml)"
 STD_WF = "Legal-Copy7045/project-standards/.github/workflows/"
-STD_PIN = "1f5964bc45844dc0cefda0374af8f8128daa1b40"  # v1.1.0: privacy, gitleaks, codeql
-STD_PINS = {STD_PIN, "7702e424ac10ad995596f1f386d0027613a2560e"}  # + v1.3.0: dependabot-automerge
+STD_PIN = "d2fcec8728f2702eb52df5a553baf2976ed6e5cf"  # v1.4.0
+STD_PINS = {STD_PIN}
 SHA_PIN = re.compile(r"^[\w.-]+/[\w./-]+@[0-9a-f]{40}$")
 
 
@@ -979,7 +979,7 @@ def workflow_checks() -> None:
     others = {name: _workflow(name) for name in ("codeql.yml", "dependabot-automerge.yml")}
 
     @check("CI-032", F_WF, "Every action and reusable workflow in ci.yml, codeql.yml and dependabot-automerge.yml is "
-           "pinned to a commit SHA with its tag as a comment; the standard's workflows are pinned to v1.1.0")
+           "pinned to a commit SHA with its tag as a comment; the standard's workflows are pinned to v1.4.0")
     def _():
         docs = [(fw, fw_text), *others.values()]
         bad = [u for doc, _t in docs for u in _uses(doc) if not SHA_PIN.match(u)]
@@ -1255,7 +1255,7 @@ def workflow_checks() -> None:
 
     @check("CI-065", F_WF, "Dependabot: weekly on Sunday, grouped minor and patch updates (GitHub Actions, the pinned "
            "signing tools); the ones that merge themselves never include the signing tools or the actions the signing "
-           "job runs, and merge only after CI (workflow_run) with ci-result confirmed on the commit (standard 1.3.0)")
+           "job runs, and merge only after CI (workflow_run) with ci-result confirmed on the commit (standard 1.3.0+)")
     def _():
         db = _yaml_load((REPO / ".github" / "dependabot.yml").read_text())
         ups = {u["package-ecosystem"]: u for u in db["updates"]}
@@ -1276,7 +1276,7 @@ def workflow_checks() -> None:
         # it runs after CI and lets the shared workflow confirm ci-result on the commit (never merges on a red CI)
         assert am["on"] == {"workflow_run": {"workflows": [fw["name"]], "types": ["completed"]}}, am["on"]
         job = am["jobs"]["automerge"]
-        assert job["uses"] == f"{STD_WF}dependabot-automerge.yml@7702e424ac10ad995596f1f386d0027613a2560e", job["uses"]
+        assert job["uses"] == f"{STD_WF}dependabot-automerge.yml@{STD_PIN}", job["uses"]
         assert job["permissions"] == {"contents": "write", "pull-requests": "write", "checks": "read"}, job["permissions"]
         assert "workflow_run.head_branch" in job["if"] and "pull_request" not in json.dumps(am["on"])
         return f"{len(used)} actions, {len(sign_uses)} held back from auto-merge"

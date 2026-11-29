@@ -33,7 +33,7 @@ or only an annoyance.
 
 ## CI and releases (this project's differences from the owner's defaults)
 
-- Standard 1.3.0 (`.github/standard.yaml`: what's `beyond:` and the `exceptions:`). One workflow, `ci.yml`;
+- Standard 1.4.0 (`.github/standard.yaml`: what's `beyond:` and the `exceptions:`). One workflow, `ci.yml`;
   `ci-result` is the required check. A push to `main` runs the private-terms check and, when `VERSION` has no tag
   yet, the release: build, sign (the key is only reachable from `main`), attest, installer site, GitHub Release.
 - `VERSION` changes only for a release (every bump ships firmware to the devices), so merges that change only
@@ -41,9 +41,10 @@ or only an annoyance.
 
 ## Regression suite
 
-`regression/` is the full suite (`regression/README.md`, `profile.yaml`), run on demand with the global
-`/regression`, `/walkthrough` and `/full-check` skills every few releases or after a big feature set.
-`python3 regression/run.py check` (ci, unit, quality) must pass before a PR is marked ready.
+`regression/` is the full suite (`regression/README.md`, `profile.yaml`), run with the global `/regression`,
+`/walkthrough` and `/full-check` skills. `python3 regression/run.py check` (ci, unit, quality) must pass before a PR
+is marked ready, and when `python3 regression/run.py full-check-due` says so (last full check over 7 days old, 5+
+releases since it, a release touching `material_paths`, or a major release) a `/full-check` runs before the release.
 
 - **Every PR that adds or changes a feature also updates the suite:** an entry in
   `regression/catalogue/<area>.yaml` and the checks that cover it (a test in `tests/`, a page check in
