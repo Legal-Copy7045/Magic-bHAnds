@@ -217,7 +217,13 @@ battery at 20% or less), above the totals (click one to jump to it).
   the reader's device page; see [reader.md](reader.md) for what each does.
 - **Camera (optional):** each reader card has a **Camera** choice. Pick a
   camera that sees the reader (a Ring doorbell's live view works) and every
-  tap on that reader saves a picture, shown in **Recent taps**. Leave it on
+  tap on that reader saves a picture, shown in **Recent taps**. A Ring
+  camera has no live still in Home Assistant (its picture is the first frame
+  of its last recording), so for Ring the picture comes from the recording
+  your arrival starts: it appears a minute or two after the tap, once Ring
+  has finished it. If Ring records nothing new within 3 minutes (motion
+  detection off, or the tap was outside its motion zone), that tap gets no
+  picture rather than an old one. Leave it on
   **No camera** if you don't have one. Pictures are kept for 30 days
   (above the reader cards, or Configure → Settings), in
   `magicbhands_snapshots` in the config folder, and only administrators can

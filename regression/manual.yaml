@@ -241,3 +241,13 @@
     1. Ring type "RGBW warm white", Idle colour Warm white, Idle glow 30 %. 2. Look at the LEDs closely (or through a
     phone camera): only the white element of each LED is lit, none of the red, green or blue ones. 3. Set Idle colour
     White: the white element plus a faint blue-green tint. 4. Test welcome in Warm white: the same, at full strength.
+- id: MAN-003
+  key: "MAN-003 A tap on a reader linked to a Ring camera gets a picture of that visit, not an older one"
+  stage: firmware
+  feature: Tap pictures and cameras
+  check: A tap on a reader linked to a Ring camera gets a picture of that visit, not an older one
+  steps: >-
+    1. Link the reader to the Ring camera that sees it (reader card, Camera). 2. Walk up and tap a band: Recent taps
+    shows the tap at once, without a picture. 3. Within about 3 minutes the picture appears, showing you at the door.
+    4. Tap again a few minutes later: it gets its own, different picture. 5. With Ring's motion detection off, a tap
+    gets no picture (not an old one).

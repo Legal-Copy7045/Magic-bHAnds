@@ -27,3 +27,4 @@ WALK-902: "WALK-902 The MagicbHAnds page works in the Home Assistant app on a ph
 FW-311: "RETIRED (0.10.33): no setup hotspot in any build"
 MAN-001: "MAN-001 Full-power test on the real reader raises the ring power budget, or lowers it after a restart"
 MAN-002: "MAN-002 RGBW warm-white ring: Warm white lights only the white LEDs"
+MAN-003: "MAN-003 A tap on a reader linked to a Ring camera gets a picture of that visit, not an older one"

@@ -167,11 +167,12 @@
   docs: docs/integration.md#reacting-to-taps
   match:
   - '^[a-z]+:(INT\-197|INT\-091|INT\-092|INT\-199|INT\-210) '
-- feature: Tap snapshots from a reader's camera (signed links, admin-only, pruning, days setting)
+- feature: Tap snapshots from a reader's camera (signed links, admin-only, pruning, days setting; Ring pictures from the recording after the tap)
   since: 0.10.23
   docs: docs/security.md#privacy
   match:
-  - '^[a-z]+:(INT\-062|INT\-063|INT\-064|INT\-065|INT\-107) '
+  - '^[a-z]+:(INT\-062|INT\-063|INT\-064|INT\-065|INT\-107|INT\-247|INT\-248) '
+  manual: [MAN-003]
 - feature: 'Bluetooth beacons: bands recognised, nearby, battery, heard by / closest'
   since: 0.9.0
   docs: docs/integration.md#bands-over-bluetooth

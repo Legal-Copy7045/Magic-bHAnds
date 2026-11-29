@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import datetime, timedelta
 from pathlib import Path
 import re
@@ -864,7 +865,7 @@ async def test_taps_on_a_reader_with_a_camera_get_a_snapshot(
 
     captured: list[str] = []
 
-    async def fake_capture(hass_, camera):
+    async def fake_capture(hass_, camera, before=None):
         captured.append(camera)
         return "20261120/" + "a" * 32
 
@@ -889,6 +890,66 @@ async def test_taps_on_a_reader_with_a_camera_get_a_snapshot(
     _tap(hass, TAG, reader_device.id)
     await hass.async_block_till_done()
     assert len(captured) == 1  # unlinked: no more pictures
+
+
+async def test_ring_camera_pictures_wait_for_a_newer_recording(hass: HomeAssistant, monkeypatch, tmp_path) -> None:
+    """A Ring camera's still is its last recording's first frame: take it only from a recording newer than the
+    one at the tap, and give the tap no picture (not an old one) if none arrives in time."""
+    import sys
+    import types
+
+    from custom_components.magicband import snapshots
+
+    hass.config.config_dir = str(tmp_path)
+    grabbed: list[str] = []
+
+    async def fake_get_image(hass_, entity_id, timeout=10):
+        grabbed.append(entity_id)
+        return types.SimpleNamespace(content=b"jpeg")
+
+    # the real camera component needs an image library the test environment doesn't have
+    monkeypatch.setitem(sys.modules, "homeassistant.components.camera", types.SimpleNamespace(async_get_image=fake_get_image))
+    hass.states.async_set("camera.door_live_view", "idle", {"last_video_id": 41})
+    hass.states.async_set("camera.yard", "idle", {})
+    assert snapshots.recording_id(hass, "camera.door_live_view") == 41
+    assert snapshots.recording_id(hass, "camera.yard") == snapshots.LIVE
+
+    # a live camera: straight away
+    assert await snapshots.async_capture(hass, "camera.yard", snapshots.LIVE)
+    assert grabbed == ["camera.yard"]
+    # no newer recording in time: no picture (the old one would show someone else)
+    monkeypatch.setattr(snapshots, "FRESH_WAIT", 0.05)
+    assert not await snapshots.async_wait_new_recording(hass, "camera.door_live_view", 41, timeout=0.05)
+    # the recording the visitor started becomes ready: that one is used
+    task = hass.async_create_task(snapshots.async_capture(hass, "camera.door_live_view", 41))
+    await asyncio.sleep(0)
+    hass.states.async_set("camera.door_live_view", "idle", {"last_video_id": 42})
+    snap = await task
+    assert snap and grabbed == ["camera.yard", "camera.door_live_view"]
+    assert (tmp_path / snapshots.FOLDER / snap.split("/")[0] / (snap.split("/")[1] + ".jpg")).read_bytes() == b"jpeg"
+    # already newer when the wait starts (or its id cleared to None and back): no wait needed
+    assert await snapshots.async_wait_new_recording(hass, "camera.door_live_view", 41, timeout=0.05)
+
+
+async def test_a_tap_passes_the_cameras_recording_at_the_tap(
+    hass: HomeAssistant, setup_integration, reader_device, monkeypatch
+) -> None:
+    from custom_components.magicband import snapshots
+
+    seen: list[object] = []
+
+    async def fake_capture(hass_, camera, before=None):
+        seen.append(before)
+
+    monkeypatch.setattr(snapshots, "async_capture", fake_capture)
+    hass.states.async_set("camera.front_door_live_view", "idle", {"last_video_id": 7})
+    await _person_with_band(hass)
+    await hass.services.async_call(
+        DOMAIN, "set_reader_camera", {"device_id": reader_device.id, "camera": "camera.front_door_live_view"}, blocking=True
+    )
+    _tap(hass, TAG, reader_device.id)
+    await hass.async_block_till_done()
+    assert seen == [7]
 
 
 def test_snapshot_ids_cant_escape_the_folder(hass: HomeAssistant) -> None:
