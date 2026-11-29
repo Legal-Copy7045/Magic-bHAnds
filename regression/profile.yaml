@@ -1,4 +1,4 @@
-# This project's regression profile (project standard 1.3.0, section 3.1). The global /regression, /walkthrough and
+# This project's regression profile (project standard 1.4.0, section 3.1). The global /regression, /walkthrough and
 # /full-check skills read this file; this project's specifics are here and in regression/README.md.
 name: MagicbHAnds
 type: firmware              # also a Home Assistant integration (HACS) with a sidebar page
@@ -39,3 +39,11 @@ reviewers:
     environment and the signed OTA path; HTTP views, uploads and signed URLs; page XSS through names or band data.
   desktop: "The page's sections, the Configure options flow, the installer; what a household member sees."
   phone: "The jump chips, long sections (Bands, People, Celebrations), fold-outs, touch areas, the household-member view."
+
+# A release touching these needs a full check first (STANDARD.md 3.7; python3 regression/run.py full-check-due): what keeps
+# the "must hold" list in CLAUDE.md. CI and the signing path, the pairing key and allowed list on the reader, who may change
+# who gets in, uploads and signed links, and the page's script door. Never layout, templates, CSS, docs or tests.
+material_paths: ['^\.github/workflows/', '^\.github/scripts/(sign_firmware|signed_build|privacy_guard|make_site|changes|check_versions)\.py$',
+  '^\.github/requirements-signing', '^\.github/(dependabot|changes)\.ya?ml$', 'signing-key', '^components/magicband/(reader_key|guards)\.h$',
+  '^esphome/magicband-reader\.yaml$', '^custom_components/magicband/(__init__|registry|readers|snapshots|sounds|history|diagnostics|panel)\.py$',
+  '^custom_components/magicband/services\.yaml$', '^custom_components/magicband/frontend/(shim|common)\.js$']

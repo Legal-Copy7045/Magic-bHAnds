@@ -9,7 +9,7 @@ Usage (the project standard's command set, STANDARD.md 3.3, plus this project's 
   python3 regression/run.py --compile              # also compile every firmware (slow: ~20 min cold)
   python3 regression/run.py --serial               # one stage at a time (default: all at once)
   python3 regression/run.py report [--walkthrough] # this project's reports (out/report.html, walkthrough report)
-  python3 regression/run.py brief|log|summary|manual|schema|walkthrough-due ...   (regression/standard.py)
+  python3 regression/run.py brief|log|summary|manual|schema|walkthrough-due|full-check-due ...   (regression/standard.py)
 
 Stages (standard names; this project's runners): ci (release tooling, regression/ci), unit (the integration's
 pytest suite, regression/integration), device (firmware config, host tests and compiles, regression/firmware),
@@ -57,7 +57,7 @@ PREFIX = {"ci": "CI", "unit": "INT", "device": "FW", "page": "PAGE", "live": "LI
 ORDER = ["device", "walkthrough", "page", "quality", "unit", "ci", "live"]
 PYTHON_ENV = {"unit": "HA_PYTHON", "walkthrough": "HA_PYTHON", "device": "ESPHOME_PYTHON",
               "ci": "ESPHOME_PYTHON", "quality": "QUALITY_PYTHON"}
-STANDARD_COMMANDS = {"brief", "log", "summary", "manual", "schema", "walkthrough-due"}
+STANDARD_COMMANDS = {"brief", "log", "summary", "manual", "schema", "walkthrough-due", "full-check-due"}
 
 sys.path.insert(0, str(HERE))
 

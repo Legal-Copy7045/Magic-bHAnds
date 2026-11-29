@@ -3,6 +3,12 @@
 One entry per full run (newest first): version, totals, failing check IDs, finding IDs, report link.
 No real names, hosts or device IDs: this file is public.
 
+| Date (UTC) | Commit | Version | Audit | Pass | Fail | Skip | Manual due | Failing IDs | Findings | Report |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-26 00:00 | 690a610 | 0.10.37 | full check (review: full) | 704 | 1 | 3 | 19 | QUAL-006 | BUG-031..037, SEC-024..029, ATK-001..004 | https://claude.ai/artifact/XZLBtezEhawCL1am8XatZY |
+
+Earlier runs, from before the standard log (newest first):
+
 ## 2026-11-26 — 0.10.37 at 690a610 (first /full-check; review: full)
 
 - Totals: 704 pass, 1 fail, 19 manual, 3 skip (727 checks; 164 features catalogued). Stages ran side by side in 1 min 45 s;

@@ -1,6 +1,6 @@
 # Full regression suite and walkthrough
 
-This project follows the owner's standard (project standard 1.3.0, section 3). The global skills run it and read
+This project follows the owner's standard (project standard 1.4.0, section 3). The global skills run it and read
 `profile.yaml` and this file:
 
 | Command | What it does |
@@ -21,6 +21,7 @@ python3 regression/run.py --compile             # every regression stage, firmwa
 python3 regression/run.py --stage page          # one stage (repeatable); --with-walkthrough adds the walkthrough
 python3 regression/run.py report [--walkthrough]   # out/report.html (and the walkthrough's report)
 python3 regression/run.py brief|log|summary|manual|schema|walkthrough-due   # the standard's commands (standard.py)
+python3 regression/run.py full-check-due [--maintenance]   # is a /full-check required before this release? (3.7)
 python3 regression/ids.py sync <stage>          # register new check IDs
 python3 -m pytest regression/tests              # the harness's own tests
 ```

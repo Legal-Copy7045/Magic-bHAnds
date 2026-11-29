@@ -1,6 +1,6 @@
 # Dependabot's grouped minor and patch updates merge once this project's CI has passed: ci-result green on that
 # exact commit, confirmed by the shared workflow itself, so nothing merges on a failing CI even before branch
-# protection requires ci-result (STANDARD.md 1.5, project standard 1.3.0). Runs after CI finishes, in the default
+# protection requires ci-result (STANDARD.md 1.5, project standard 1.4.0). Runs after CI finishes, in the default
 # branch's context; never checks out pull request code. Not merged automatically:
 #  - new major versions (the shared workflow leaves them for the weekly maintenance session);
 #  - this repository's exception: the "signing" group of GitHub Actions (the actions the release-signing job uses)
@@ -30,4 +30,4 @@ jobs:
       contents: write
       pull-requests: write
       checks: read
-    uses: Legal-Copy7045/project-standards/.github/workflows/dependabot-automerge.yml@7702e424ac10ad995596f1f386d0027613a2560e # v1.3.0
+    uses: Legal-Copy7045/project-standards/.github/workflows/dependabot-automerge.yml@d2fcec8728f2702eb52df5a553baf2976ed6e5cf # v1.4.0
