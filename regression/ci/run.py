@@ -937,7 +937,8 @@ def fab_checks() -> None:
 
 F_WF = "Release pipeline security (.github/workflows/ci.yml)"
 STD_WF = "Legal-Copy7045/project-standards/.github/workflows/"
-STD_PIN = "1f5964bc45844dc0cefda0374af8f8128daa1b40"
+STD_PIN = "1f5964bc45844dc0cefda0374af8f8128daa1b40"  # v1.1.0: privacy, gitleaks, codeql
+STD_PINS = {STD_PIN, "7702e424ac10ad995596f1f386d0027613a2560e"}  # + v1.3.0: dependabot-automerge
 SHA_PIN = re.compile(r"^[\w.-]+/[\w./-]+@[0-9a-f]{40}$")
 
 
@@ -987,7 +988,7 @@ def workflow_checks() -> None:
                        if "uses:" in line and not re.search(r"@[0-9a-f]{40} # v\d", line)]
         assert not uncommented, f"no tag comment: {uncommented}"
         std = [u for doc, _t in docs for u in _uses(doc) if u.startswith(STD_WF)]
-        assert std and all(u.endswith(f"@{STD_PIN}") for u in std), std
+        assert std and all(u.rsplit("@", 1)[1] in STD_PINS for u in std), std
         return f"{sum(len(_uses(d)) for d, _t in docs)} uses, all pinned"
 
     @check("CI-033", F_WF, "The sign job only runs for main (never a tag or a pull_request), after build")
@@ -1254,7 +1255,7 @@ def workflow_checks() -> None:
 
     @check("CI-065", F_WF, "Dependabot: weekly on Sunday, grouped minor and patch updates (GitHub Actions, the pinned "
            "signing tools); the ones that merge themselves never include the signing tools or the actions the signing "
-           "job runs")
+           "job runs, and merge only after CI (workflow_run) with ci-result confirmed on the commit (standard 1.3.0)")
     def _():
         db = _yaml_load((REPO / ".github" / "dependabot.yml").read_text())
         ups = {u["package-ecosystem"]: u for u in db["updates"]}
@@ -1272,6 +1273,12 @@ def workflow_checks() -> None:
         for action in sign_uses:
             assert action.split("/", 1)[1] in cond, f"auto-merge doesn't exclude {action}"
         assert "pip" in cond and "/signing-" in cond, "auto-merge doesn't exclude the signing tools"
+        # it runs after CI and lets the shared workflow confirm ci-result on the commit (never merges on a red CI)
+        assert am["on"] == {"workflow_run": {"workflows": [fw["name"]], "types": ["completed"]}}, am["on"]
+        job = am["jobs"]["automerge"]
+        assert job["uses"] == f"{STD_WF}dependabot-automerge.yml@7702e424ac10ad995596f1f386d0027613a2560e", job["uses"]
+        assert job["permissions"] == {"contents": "write", "pull-requests": "write", "checks": "read"}, job["permissions"]
+        assert "workflow_run.head_branch" in job["if"] and "pull_request" not in json.dumps(am["on"])
         return f"{len(used)} actions, {len(sign_uses)} held back from auto-merge"
 
     @check("CI-055", F_WF, "The account that can push to main is what protects releases: README, docs/security.md "

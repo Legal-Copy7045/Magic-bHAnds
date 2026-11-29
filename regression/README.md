@@ -1,6 +1,6 @@
 # Full regression suite and walkthrough
 
-This project follows the owner's standard (project standard 1.2.0, section 3). The global skills run it and read
+This project follows the owner's standard (project standard 1.3.0, section 3). The global skills run it and read
 `profile.yaml` and this file:
 
 | Command | What it does |
