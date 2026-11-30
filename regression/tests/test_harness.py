@@ -203,6 +203,17 @@ def test_report_load_reads_stage_files_findings_and_notes(tmp_path, monkeypatch)
     assert catalogue  # the committed catalogue loads
 
 
+def test_report_prefers_this_runs_reviewer_files_over_older_ones(tmp_path, monkeypatch):
+    monkeypatch.setattr(report, "OUT", tmp_path)
+    (tmp_path / "findings-bugs.json").write_text(json.dumps([{"id": "BUG-031", "severity": "low", "title": "old"}]))
+    (tmp_path / "findings").mkdir()
+    (tmp_path / "findings" / "bugs.json").write_text(json.dumps({"reviewer": "bugs", "status": "done", "findings": [
+        {"id": "BUG-001", "severity": "low", "title": "new", "description": "d", "verified": True}]}))
+    (tmp_path / "findings" / "walkthrough-phone.json").write_text(json.dumps({"reviewer": "phone", "findings": [{"id": "WP-1"}]}))
+    _stages, findings, _cat, _notes = report.load()
+    assert [f["id"] for f in findings] == ["BUG-001"]
+
+
 def test_quality_finds_inline_scripts_in_any_case_and_spacing():
     sys.path.insert(0, str(HERE / "quality"))
     import importlib.util  # noqa: PLC0415

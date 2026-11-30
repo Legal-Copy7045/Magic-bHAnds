@@ -41,7 +41,8 @@ INV = {"surfaces": [{"surface": "MagicbHAnds page", "persona": "admin", "width":
 
 
 @pytest.fixture
-def out(tmp_path):
+def out(tmp_path, monkeypatch):
+    monkeypatch.setattr(wreport, "STD_FINDINGS", tmp_path / "no-std-findings")  # not this machine's real run
     (tmp_path / "walkthrough.json").write_text(json.dumps(STAGE))
     (tmp_path / "inventory.json").write_text(json.dumps(INV))
     (tmp_path / "findings.json").write_text(json.dumps(FINDINGS))
@@ -108,3 +109,15 @@ def test_ha_checks_skip_without_a_crawl_or_home_assistant():
     res = {r["id"]: r for r in wrun.ha_checks(None, None)}
     assert res["WALK-701"]["status"] == "skip" and res["WALK-707"]["status"] == "skip"
     assert res["WALK-706"]["status"] in ("pass", "fail")  # the static strings.json check always runs
+
+
+def test_standard_reviewer_files_replace_an_older_merged_list(out):
+    std = out / "std"
+    std.mkdir()
+    wreport.STD_FINDINGS = std
+    (std / "walkthrough-phone.json").write_text(json.dumps({"reviewer": "phone", "status": "done", "findings": [
+        {"id": "WP-001", "group": "naming", "title": "Chip vs heading", "detail": "d", "roles": ["admin"]}],
+        "proposed_menus": {"admin": [{"section": "Now", "items": ["Needs attention", "Recent taps"]}, "People"]}}))
+    stage, inv, findings, menus, notes = wreport.load(out)
+    assert [f["id"] for f in findings] == ["WP-001"]  # the older findings.json (W-1..3) is from an earlier run
+    assert menus[0]["menu"] == ["Now: Needs attention, Recent taps", "People"]
