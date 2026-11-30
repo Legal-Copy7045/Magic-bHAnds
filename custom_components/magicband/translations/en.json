@@ -91,7 +91,7 @@
         "data": {
           "show_in_sidebar": "Show MagicbHAnds in the sidebar",
           "battery_reminder_level": "Charge reminder at (%)",
-          "snapshot_days": "Keep tap snapshots for (days)"
+          "snapshot_days": "Keep tap pictures for (days)"
         },
         "data_description": {
           "show_in_sidebar": "The management page: bands, people, readers and bridges. Turn it off if you show the page somewhere else, such as in your own set of dashboards.",

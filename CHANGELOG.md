@@ -3,6 +3,43 @@
 All notable changes to MagicbHAnds. The bridge firmware, reader firmware and
 Home Assistant integration share one version number.
 
+## [0.10.45] - 2026-11-30
+
+### Changed
+- **People:** each person's row has **Allowed** and **🛡️ Lockdown** switches,
+  so the most-used access changes take one tap. The rest is in one **More**
+  fold-out, now with quick guest passes (**Today only**, **This weekend**,
+  **One week**). **Lockdown** is a fold-out under the list whose title says
+  whether the house is in lockdown and why; household members see that
+  state too.
+- **Bands:** shorter cards: the owner sits under the name, rows with nothing
+  to say are left out, and a band that isn't allowed in (or has a low
+  battery) has a coloured edge. Group by and Sort by are in a **Group and
+  sort** fold-out beside the search. Household members see the lowest
+  battery first.
+- **Readers:** everyday controls first; the ring type, LED count, colour
+  order, brightness and power budget are in their own closed **Hardware and
+  power** fold-out. The reader's refused-tap lockout is called **Pause after
+  wrong taps** on the page (and **End the pause**), so it isn't confused
+  with the house Lockdown. **Send the list again** is the same wording
+  everywhere; tap pictures and the page's ring preview are under
+  **Options**.
+- **Getting around:** the jump chip for the section you're in is
+  highlighted (and scrolls into view on a phone); **☰** shows every chip at
+  once; the tap passport has its own chip and shows each person's three
+  newest stamps up front.
+- **Household members:** a one-line note at the top, and a new band waiting
+  for an owner shows as a read-only line saying an administrator can assign
+  it.
+- **Wording:** "Link Bluetooth" everywhere (it was "Connect Bluetooth" in
+  Needs attention); "Keep tap pictures for" in both the page and Configure.
+- **Installer page:** a link to the bridge guide, a note that either device
+  can go first, and the reader's pairing step under "Then, in Home
+  Assistant".
+- The release signs firmware with esptool 5.7.0 (was 5.4.0), and the release
+  jobs use `actions/download-artifact` 8.0.2, which fails on a corrupted
+  download instead of carrying on.
+
 ## [0.10.44] - 2026-11-30
 
 ### Changed

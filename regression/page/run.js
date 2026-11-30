@@ -116,9 +116,9 @@ scenario('desk-structure', { width: 1400 }, async ({ p, f, errs }) => {
   await chk('PAGE-002', F.nav, 'Sections in order: Needs attention, Recent taps, People, Bands, Readers, Bridges, Shows', async () => {
     const r = await f.evaluate(() => [...document.querySelectorAll('h2.sec')].map(h => h.id));
     return [JSON.stringify(r) === JSON.stringify(['s-attn', 's-taps', 's-people', 's-bands', 's-readers', 's-bridges', 's-shows']), r]; });
-  await chk('PAGE-003', F.nav, 'Seven jump chips (Needs attention first, with its count), sticky', async () => {
-    const j = await f.evaluate(() => [...document.querySelectorAll('#jump a')].map(a => a.textContent + '>' + a.dataset.go)); const st = await f.evaluate(() => getComputedStyle($('jump')).position);
-    return [j.length === 7 && /Needs attention \d+/.test(j[0]) && st === 'sticky' && j[6] === 'Shows>s-shows', { j, st }]; });
+  await chk('PAGE-003', F.nav, 'Eight jump chips (Needs attention first, with its count; Shows then Passport last), sticky, with a ☰ button for every section', async () => {
+    const j = await f.evaluate(() => [...document.querySelectorAll('#jump a')].map(a => a.textContent + '>' + a.dataset.go)); const st = await f.evaluate(() => getComputedStyle($('jump')).position); const jm = await f.evaluate(() => !!document.querySelector('#jump .jm'));
+    return [j.length === 8 && /Needs attention \d+/.test(j[0]) && st === 'sticky' && j[6] === 'Shows>s-shows' && j[7] === 'Passport>s-passport' && jm, { j, st, jm }]; });
   await chk('PAGE-004', F.nav, 'A jump chip scrolls to its section in place (the srcdoc frame does not navigate)', async () => {
     const y = await f.evaluate(async () => { document.querySelector('#jump a[data-go="s-readers"]').click(); await __w(900); return [Math.round($('s-readers').getBoundingClientRect().top), location.href]; });
     return [y[0] >= 0 && y[0] < 120 && /srcdoc/.test(y[1]), y]; });
@@ -134,8 +134,8 @@ scenario('desk-structure', { width: 1400 }, async ({ p, f, errs }) => {
   await chk('PAGE-185', F.pair, 'Not paired: the reader card’s tag tooltip says to tap only while MagicbHAnds’ Repairs notice asks, not “while its ring breathes blue” (SEC-021)', async () => {
     const t = await f.evaluate(() => [...document.querySelectorAll('.tag.no')].filter(x => /Not paired/.test(x.textContent)).map(x => x.title));
     return [t.length > 0 && t.every(x => /only while MagicbHAnds’ notice in Settings → Repairs asks you to/.test(x) && !/tapped on this reader while its ring breathes blue/.test(x)), t]; });
-  await chk('PAGE-006', F.status, 'Status strip: problems first (list not applied, locked out, not paired, battery 15%)', async () => [/list not applied/.test(st.st[0]) && st.st.some(t => /locked out/.test(t)) && st.st.some(t => /paired/.test(t)) && st.st.some(t => /battery 15%/.test(t)), st.st]);
-  await chk('PAGE-007', F.status, 'Needs attention shows reader problems (with End lockout now) and the low battery', async () => [!st.hidden && /End lockout now/.test(st.pr) && /battery 15%/.test(st.pr), st.pr.slice(0, 200)]);
+  await chk('PAGE-006', F.status, 'Status strip: problems first (list not applied, paused after wrong taps, not paired, battery 15%)', async () => [/list not applied/.test(st.st[0]) && st.st.some(t => /paused after wrong taps/.test(t)) && st.st.some(t => /paired/.test(t)) && st.st.some(t => /battery 15%/.test(t)), st.st]);
+  await chk('PAGE-007', F.status, 'Needs attention shows reader problems (with End the pause) and the low battery', async () => [!st.hidden && /End the pause/.test(st.pr) && /battery 15%/.test(st.pr), st.pr.slice(0, 200)]);
   await chk('PAGE-008', F.status, 'Attention cards fill the row (no empty grid column)', async () => [st.cols.length >= 3 && Math.abs(st.cols.slice(0, 3).reduce((a, c) => a + c, 0) + 28 - st.W) < 4, { cols: st.cols, W: st.W }]);
   await chk('PAGE-009', F.nav, 'Nearby now KPI says the integration’s away window (35 min)', async () => [/last 35 min/.test(st.near), st.near]);
   await chk('PAGE-010', F.nav, 'KPI “Readers OK 1 / 2” counts 3 problems and jumps to the problem list', async () => {
@@ -159,10 +159,11 @@ scenario('desk-structure', { width: 1400 }, async ({ p, f, errs }) => {
   const pr = await f.evaluate(() => { const sums = [...document.querySelectorAll('#people details.more summary')].map(s => s.textContent); const rows = [...document.querySelectorAll('#people .pc .pr')].map(t => t.querySelector('.pc-n').textContent);
     const sam = [...document.querySelectorAll('#people .pc details.ps')][3]; return { sums: [...new Set(sums)], rows, wcIn: !!document.querySelector('#people .pc details.ps [data-wc]'), wcRow: !!document.querySelector('#people .pc .pr [data-wc]'),
       per: [...document.querySelectorAll('#people .pc')].map(c => c.querySelectorAll('details').length), heads: [...new Set([...document.querySelectorAll('#people .pc details.ps section.psec > h4.mh:first-child')].map(h => h.firstChild.textContent.trim()))],
-      allowIn: !!document.querySelector('#people .pc details.ps [data-allow]'), samPass: /Sam’s guest pass \(all their bands\)/.test(sam.textContent), samOwn: /own hours also apply: Dog walker 07:00–19:00/.test(sam.textContent) }; });
-  await chk('PAGE-015', F.people, 'Each person is one short row with a single Settings fold-out (Access, Welcome and birthday inside, as headings)', async () =>
-    [JSON.stringify(pr.sums) === '["Settings access, welcome, birthday"]' && pr.per.every(n => n === 1) && JSON.stringify(pr.heads) === '["Access","Welcome and birthday"]', pr]);
-  await chk('PAGE-016', F.people, 'Welcome colour and Allowed live in the Settings fold-out, not the row', async () => [pr.wcIn && !pr.wcRow && pr.allowIn, pr]);
+      allowIn: !!document.querySelector('#people .pc details.ps [data-allow]'), allowRow: !!document.querySelector('#people .pc .pr [data-allow]'), lxRow: !!document.querySelector('#people .pc .pr [data-lx]'),
+      samPass: /Sam’s guest pass \(all their bands\)/.test(sam.textContent), samOwn: /own hours also apply \(both must allow\): Dog walker 07:00–19:00/.test(sam.textContent) }; });
+  await chk('PAGE-015', F.people, 'Each person is one short row with a single More fold-out (Guest pass, Welcome and birthday inside, as headings)', async () =>
+    [pr.sums.length && pr.sums.every(t => /^More (guest|guest pass), welcome, birthday$/.test(t)) && pr.per.every(n => n === 1) && JSON.stringify(pr.heads) === '["Guest pass","Welcome and birthday"]', pr]);
+  await chk('PAGE-016', F.people, 'Allowed and Gets in during lockdown are switches on the person’s row; Welcome colour stays in the More fold-out', async () => [pr.wcIn && !pr.wcRow && pr.allowRow && pr.lxRow && !pr.allowIn, pr]);
   await chk('PAGE-017', F.guest, 'Access summary: “Guest · Mo We Fr 11:00–14:00 · 12 uses left · until … · not now”', async () => [pr.rows.some(t => /Guest · Mo We Fr 11:00–14:00 · 12 uses left · until .* · not now/.test(t)), pr.rows]);
   await chk('PAGE-018', F.guest, 'A guest pass names the band’s own hours that also apply', async () => [pr.samPass && pr.samOwn, pr]);
   await chk('PAGE-019', F.guest, 'A band’s own hours name the owner’s guest pass that also applies', async () => {
@@ -177,7 +178,7 @@ scenario('desk-structure', { width: 1400 }, async ({ p, f, errs }) => {
   await chk('PAGE-022', F.bands, 'Band type in the body only while unknown, else under Manage', async () => [bd.oldType && !bd.mType && bd.mManage, bd]);
   await chk('PAGE-023', F.bands, 'Caption “7 bands” and the “Search bands” box', async () => [bd.cap === '7 bands' && bd.ph === 'Search bands', bd]);
   await chk('PAGE-024', F.bands, 'Owner, then name: bands nobody owns sort last', async () => {
-    const r = await f.evaluate(() => { $('b-sort').value = 'person'; $('b-sort').onchange(); return [...document.querySelectorAll('#bands section.band > dl dd:first-of-type')].map(d => d.textContent.split(' ·')[0]); });
+    const r = await f.evaluate(() => { $('b-sort').value = 'person'; $('b-sort').onchange(); return [...document.querySelectorAll('#bands section.band > p.bo')].map(d => d.textContent.split(' ·')[0]); });
     return [r[r.length - 1].startsWith('nobody') && !r[0].startsWith('nobody'), r]; });
   await chk('PAGE-199', F.bands, 'An owner picked before the page redraws is still saved: Save compares with Home Assistant’s data, not the form at the last redraw', async () => {
     const r = await f.evaluate(async () => { const c = __band('Dog walker'); c.querySelectorAll('details').forEach(d => d.open = true); const k = c.querySelector('[data-own-go]').dataset.ownGo;
@@ -185,18 +186,44 @@ scenario('desk-structure', { width: 1400 }, async ({ p, f, errs }) => {
       const n0 = __C(); __band('Dog walker').querySelector('[data-own-go]').click(); await __w(300);
       return __since(n0).filter(c => c[0] === 'ws' && c[1] === 'call_service' && /^(assign_band|set_band_access)$/.test(c[3])).map(c => [c[3], c[4].person]); });
     return [r.some(c => c[0] === 'assign_band' && c[1] === 'Casey') && !r.some(c => c[0] === 'set_band_access'), r]; });
-  await chk('PAGE-195', F.bands, 'A band card shows owner, last tap, battery and access; the NFC and Bluetooth IDs, closest bridge and signal sit in a Details fold-out', async () => {
+  await chk('PAGE-200', F.people, 'The Allowed and 🛡️ Lockdown switches on a person’s row save straight away (update_person allowed / lockdown_exempt)', async () => {
+    const r = await f.evaluate(async () => { const row = document.querySelector('#person-Casey .pr'); const n0 = __C(); row.querySelector('[data-lx]').click(); await __w(300); row.ownerDocument.querySelector('#person-Casey .pr [data-allow]').click(); await __w(300);
+      return __since(n0).filter(c => c[0] === 'ws' && c[3] === 'update_person').map(c => Object.keys(c[4]).filter(k => k !== 'person').join() + '=' + JSON.stringify(Object.values(c[4]).slice(-1)[0])); });
+    return [r.includes('lockdown_exempt=true') && r.includes('allowed=false'), r]; });
+  await chk('PAGE-201', F.guest, 'Quick guest pass “One week” sets the pass to start now and end at the end of the day a week later', async () => {
+    const r = await f.evaluate(async () => { const sam = document.querySelector('#person-Sam'); sam.querySelectorAll('details').forEach(d => d.open = true); const b = [...sam.querySelectorAll('[data-gpre]')].find(x => x.textContent === 'One week');
+      const n0 = __C(); b.click(); await __w(300); const c = __since(n0).find(c => c[0] === 'ws' && c[3] === 'set_guest_pass'); return c ? c[4] : null; });
+    const days = r ? (Date.parse(r.ends) - Date.parse(r.starts)) / 864e5 : 0;
+    return [!!r && r.person === 'Sam' && Math.abs(Date.parse(r.starts) - Date.now()) < 120000 && days > 7 && days < 8 && new Date(r.ends).getMinutes() === 59, { r, days }]; });
+  await chk('PAGE-202', F.bands, 'Compact band cards: no empty rows (no “–”), a not-allowed band has a red edge, and Group by / Sort by sit in a “Group and sort” fold beside the search', async () => {
+    const r = await f.evaluate(() => { const cards = [...document.querySelectorAll('#bands section.band')];
+      return { dashes: cards.filter(c => [...c.querySelectorAll(':scope > dl dd')].some(d => d.textContent.trim() === '–')).map(c => c.querySelector('h3').textContent),
+        edge: cards.filter(c => c.classList.contains('no')).map(c => c.querySelector('h3').textContent), notAllowed: cards.filter(c => /not allowed/.test((c.querySelector('p.bo') || {}).textContent || '')).map(c => c.querySelector('h3').textContent),
+        fold: !!document.querySelector('#bands-bar details.bview #b-group') && !!document.querySelector('#bands-bar details.bview #b-sort') && !document.querySelector('#bands-bar details.bview #b-find') }; });
+    return [!r.dashes.length && r.notAllowed.length > 0 && JSON.stringify(r.edge) === JSON.stringify(r.notAllowed) && r.fold, r]; });
+  await chk('PAGE-203', F.settings, 'A reader’s Hardware and power settings are in their own closed fold, not in Ring and tap settings', async () => {
+    const r = await f.evaluate(() => { const c = __card(/Garage/), F = [...c.querySelectorAll(':scope > details.more')].map(d => [d.querySelector('summary').firstChild.textContent.trim(), d.open, [...d.querySelectorAll('.sg h4')].map(h => h.firstChild.textContent.trim())]);
+      return { F }; });
+    const hw = r.F.find(x => x[0] === 'Hardware and power'), ring = r.F.find(x => x[0] === 'Ring and tap settings');
+    return [!!hw && !!ring && JSON.stringify(hw[2]) === '["Hardware","Power"]' && !ring[2].includes('Hardware') && !ring[2].includes('Power'), r]; });
+  await chk('PAGE-204', F.nav, 'The jump chip for the section you jump to is marked as the current one (aria-current)', async () => {
+    const r = await f.evaluate(async () => { document.querySelector('#jump a[data-go="s-bands"]').click(); await __w(200); return [...document.querySelectorAll('#jump a.cur')].map(a => a.dataset.go + ':' + a.getAttribute('aria-current')); });
+    return [JSON.stringify(r) === '["s-bands:location"]', r]; });
+  await chk('PAGE-205', F.passport, 'Tap passport: at most the three newest stamps up front, “+N more” for the rest (all in the fold-out)', async () => {
+    const r = await f.evaluate(() => [...document.querySelectorAll('#passport .ppgot')].map(g => [g.querySelectorAll(':scope > span:not(.sub2)').length, (g.querySelector(':scope > .sub2') || {}).textContent || '']));
+    return [r.length > 0 && r.every(([n]) => n <= 3) && r.every(([n, more]) => !more || /^\+\d+ more$/.test(more)), r]; });
+  await chk('PAGE-195', F.bands, 'A band card shows its owner, last tap and battery (access only when limited); the NFC and Bluetooth IDs, closest bridge and signal sit in a Details fold-out', async () => {
     const r = await f.evaluate(() => { const c = __band("Morgan's MagicBand+"); const top = [...c.querySelectorAll(':scope > dl dt')].map(x => x.textContent), d = c.querySelector('details.bdet');
-      return { top, det: d ? [...d.querySelectorAll('dl dt')].map(x => x.textContent) : [], chips: d ? d.querySelectorAll('.chip').length : 0, outside: c.querySelectorAll(':scope > .chips').length, sum: d && d.querySelector('summary').textContent }; });
-    return [JSON.stringify(r.top) === '["Owner","Last tap","Battery","Access"]' && ['NFC ID', 'Closest', 'Bluetooth'].every(x => r.det.includes(x)) && !r.outside, r]; });
+      return { top, owner: (c.querySelector(':scope > p.bo') || {}).textContent, det: d ? [...d.querySelectorAll('dl dt')].map(x => x.textContent) : [], chips: d ? d.querySelectorAll('.chip').length : 0, outside: c.querySelectorAll(':scope > .chips').length, sum: d && d.querySelector('summary').textContent }; });
+    return [JSON.stringify(r.top) === '["Last tap","Battery"]' && /^Morgan/.test(r.owner || '') && ['NFC ID', 'Closest', 'Bluetooth'].every(x => r.det.includes(x)) && !r.outside, r]; });
   await chk('PAGE-197', F.send, 'Shows holds Send to every band and the Celebrations; the Bridges section holds only the bridges', async () => {
     const r = await f.evaluate(() => { const after = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
       return { send: after($('s-shows'), $('send')), celeb: after($('s-shows'), $('s-celeb')) && after($('send'), $('s-celeb')), bridgesFirst: after($('s-bridges'), $('bridges')) && after($('bridges'), $('s-shows')),
         heads: ['s-people', 's-bridges', 's-shows'].map(id => $(id).firstChild.textContent.trim()) }; });
     return [r.send && r.celeb && r.bridgesFirst && JSON.stringify(r.heads) === '["People","Bridges","Shows"]', r]; });
-  await chk('PAGE-198', F.unknown, 'Needs attention says what each button does: “Assign owner” for a new band, “Connect Bluetooth” for a band heard over Bluetooth', async () => {
+  await chk('PAGE-198', F.unknown, 'Needs attention says what each button does: “Assign owner” for a new band, “Link Bluetooth” for a band heard over Bluetooth (the same words as on Bands)', async () => {
     const r = await f.evaluate(() => ({ assign: [...document.querySelectorAll('#unknown [data-u-go]')].map(b => b.textContent), link: [...document.querySelectorAll('#link [data-l-go]')].map(b => b.textContent) }));
-    return [r.assign.length && r.assign.every(t => t === 'Assign owner') && r.link.every(t => t === 'Connect Bluetooth'), r]; });
+    return [r.assign.length && r.assign.every(t => t === 'Assign owner') && r.link.every(t => t === 'Link Bluetooth'), r]; });
   await chk('PAGE-025', F.bands, 'Group by Battery: Low, Good, No battery reading, in that order', async () => {
     const r = await f.evaluate(() => { $('b-group').value = 'battery'; $('b-group').onchange(); const g = [...document.querySelectorAll('#bands h3.grp')].map(h => h.firstChild.textContent.trim()); $('b-group').value = 'none'; $('b-group').onchange(); return g; });
     return [JSON.stringify(r) === JSON.stringify(['Low (20% or less)', 'Good (over 50%)', 'No battery reading']), r]; });
@@ -209,10 +236,10 @@ scenario('desk-structure', { width: 1400 }, async ({ p, f, errs }) => {
     return { kids, g: [...s.querySelectorAll('.sg h4')].map(h => h.firstChild.textContent.trim()), labs: [...document.querySelectorAll('#readers .sg .lab')].map(x => x.textContent), labsG: [...s.querySelectorAll('.sg .lab')].map(x => x.textContent),
       hsum: s.querySelector('details.hp summary').textContent, tags: s.querySelector('h3').textContent, prev: $('readers-bar').textContent, seg: s.querySelectorAll('[data-twstyle]').length }; });
   await chk('PAGE-027', F.readers, 'Reader card order: title, twin, status line, controls, buttons, Health, then Ring and tap settings', async () => [/div\.twin/.test(rc.kids[1]) && /p\.stl/.test(rc.kids[2]) && rc.kids.indexOf('details.more:Health') >= 0 && rc.kids.indexOf('details.more:Health') < rc.kids.indexOf('details.more:Ring and tap settings'), rc.kids]);
-  await chk('PAGE-028', F.readers, 'Garage reader title tags: Online, Locked out, Not paired', async () => [/Online/.test(rc.tags) && /Locked out/.test(rc.tags) && /Not paired/.test(rc.tags), rc.tags]);
+  await chk('PAGE-028', F.readers, 'Garage reader title tags: Online, Paused, Not paired', async () => [/Online/.test(rc.tags) && /Paused/.test(rc.tags) && /Not paired/.test(rc.tags), rc.tags]);
   await chk('PAGE-029', F.health, 'Health summary while closed: “Wi-Fi weak · up 50 min (after a power dip)”', async () => [/Wi-Fi weak · up 50 min \(after a power dip\)/.test(rc.hsum), rc.hsum]);
   await chk('PAGE-030', F.twin, 'One page-level “Ring preview” switch (LEDs / Diffused), none per card', async () => [/Ring preview/.test(rc.prev) && rc.seg === 0, rc.prev]);
-  await chk('PAGE-031', F.settings, 'Settings groups in order: Waiting, Night, Reading, Welcome, Denied, Refused-tap lockout, Shows, Hardware, Power', async () => [JSON.stringify(rc.g) === JSON.stringify(['Waiting for a band', 'Night', 'Reading a band', 'Welcome', 'Denied', 'Refused-tap lockout', 'Shows', 'Hardware', 'Power']), rc.g]);
+  await chk('PAGE-031', F.settings, 'Settings groups in order: Waiting, Night, Reading, Welcome, Denied, Pause after wrong taps, Shows, then Hardware and Power in their own fold', async () => [JSON.stringify(rc.g) === JSON.stringify(['Waiting for a band', 'Night', 'Reading a band', 'Welcome', 'Denied', 'Pause after wrong taps', 'Shows', 'Hardware', 'Power']) && rc.kids.includes('details.more:Hardware and power'), { g: rc.g, kids: rc.kids }]);
   await chk('PAGE-032', F.settings, 'Setting labels use the page’s words (Quieter volume, One lap takes, Tail fades to, Max brightness, Band light-up power…) not the entity names', async () => {
     const want = ['Quieter volume', 'Night from', 'Night until', 'One lap takes', 'Tail fades to', 'Pulses', 'Show for “Play show”', 'Night runs', 'LED count', 'Max brightness', 'Light up MagicBand+', 'Band light-up power', 'Heads', 'Direction', 'Style at night', 'Sound at night'];
     const miss = want.filter(l => !rc.labs.includes(l)), old = rc.labs.filter(l => /^(LEDs|Brightness|Repeat|Each circle|Tail ends at|Night is|Volume \(Quieter\))$/.test(l)); return [!miss.length && !old.length, { miss, old }]; });
@@ -244,9 +271,9 @@ scenario('desk-structure', { width: 1400 }, async ({ p, f, errs }) => {
   await chk('PAGE-037', F.lockout, 'End lockout now (in the lockout group) turns the reader’s Refused-tap lockout switch off', async () => {
     const r = await f.evaluate(async () => { const x = __card(/Garage/).querySelector('.sg [data-endlock]'); if (!x) return null; const n0 = __C(); x.click(); await __w(200); return __since(n0).find(c => c[2] === 'turn_off'); });
     return [r && /garage_reader_refused_tap_lockout/.test(r[3].entity_id), r]; });
-  await chk('PAGE-038', F.lockout, 'End lockout now shows only on the locked-out reader, and its lockout group says “Locked out now”', async () => {
-    const r = await f.evaluate(() => ({ front: !!__card(/Front/).querySelector('[data-endlock]'), hint: [...__card(/Garage/).querySelectorAll('.sg')].find(g => /Refused-tap lockout/.test(g.querySelector('h4').textContent)).textContent }));
-    return [!r.front && /Locked out now/.test(r.hint) && /not the house Lockdown/.test(r.hint), r]; });
+  await chk('PAGE-038', F.lockout, 'End the pause shows only on the paused reader, and its group says “Paused now” and that it isn’t the house Lockdown', async () => {
+    const r = await f.evaluate(() => ({ front: !!__card(/Front/).querySelector('[data-endlock]'), hint: [...__card(/Garage/).querySelectorAll('.sg')].find(g => /Pause after wrong taps/.test(g.querySelector('h4').textContent)).textContent }));
+    return [!r.front && /Paused now/.test(r.hint) && /not the house Lockdown/.test(r.hint), r]; });
   // bridges and send
   await chk('PAGE-039', F.send, 'Send bar has no Wake/Ping; the Link card has its own Wake bands; bridge buttons have hints; Re-send list is under Readers', async () => {
     const r = await f.evaluate(() => ({ send: [...document.querySelectorAll('#send button')].map(b => b.textContent), wake: !!document.querySelector('#link [data-wakeall]'), tip: [...document.querySelectorAll('#bridges [data-press]')].map(b => b.title).filter(Boolean).length, sync: !!document.querySelector('#readers-bar #sync') }));
@@ -333,9 +360,9 @@ scenario('desk-actions', { width: 1400 }, async ({ p, f, errs }) => {
   await chk('PAGE-059', F.pair, '“Not paired” tag only on the unpaired reader', async () => {
     const r = await f.evaluate(() => [...document.querySelectorAll('#readers > section')].map(s => [s.querySelector('h3').textContent.trim(), /Not paired/.test(s.querySelector('h3').textContent)]));
     return [r.some(x => /Garage/.test(x[0]) && x[1]) && r.some(x => /Front/.test(x[0]) && !x[1]), r]; });
-  await chk('PAGE-060', F.readers, 'Re-send list button wording; the Allowed toggle message says the readers update within a few seconds', async () => {
+  await chk('PAGE-060', F.readers, 'Send the list again button wording; the Allowed toggle message says the readers update within a few seconds', async () => {
     const a = await f.evaluate(() => $('sync').textContent); const b = await f.evaluate(async () => { document.querySelector('[data-allow]').click(); await __w(200); return $('people-msg').textContent; });
-    return [a === 'Re-send list to readers' && /readers update within a few seconds/.test(b), { a, b }]; });
+    return [a === 'Send the list again' && /readers update within a few seconds/.test(b), { a, b }]; });
   await f.evaluate(() => { document.querySelectorAll('#people details.more').forEach(d => d.open = true); });
   await p.waitForTimeout(700);
   await chk('PAGE-061', F.arm, 'Clear the pass and Guest off each need a second tap (nothing sent on the first)', async () => {
@@ -382,13 +409,13 @@ scenario('desk-actions', { width: 1400 }, async ({ p, f, errs }) => {
 
 // ── 3. desktop: controls, services, accessibility, twin (probe5 desktop + new) ──
 scenario('desk-controls', { width: 1400 }, async ({ p, f, errs }) => {
-  await chk('PAGE-067', F.layout, 'Desktop: a person is one short row (name and access, bands, last tap: 3 columns)', async () => {
+  await chk('PAGE-067', F.layout, 'Desktop: a person is one short row (name and access, bands, last tap, the Allowed and Lockdown switches: 4 columns)', async () => {
     const r = await f.evaluate(() => { const pr = document.querySelector('#people .pc .pr'), kids = [...pr.children].map(c => Math.round(c.getBoundingClientRect().top)); return { cols: getComputedStyle(pr).gridTemplateColumns.split(' ').length, tops: kids }; });
-    return [r.cols === 3 && Math.max(...r.tops) - Math.min(...r.tops) <= 16, r]; });
+    return [r.cols === 4 && Math.max(...r.tops) - Math.min(...r.tops) <= 16, r]; });
   await chk('PAGE-068', F.twin, 'Desktop: the header shows reader 1’s ring live', async () => [await f.evaluate(() => getComputedStyle(document.querySelector('#hero-twin svg')).display !== 'none' && /Front|Live/.test($('hero-twin').textContent))]);
   const tgl = await f.evaluate(() => { const T = [...document.querySelectorAll('.tg')]; const bad = T.filter(t => t.getAttribute('role') !== 'switch' || t.getAttribute('aria-checked') !== String(t.classList.contains('on')));
     const labs = T.map(t => t.getAttribute('aria-label')); const off = document.querySelector('.tg:not(.on)'), col = getComputedStyle(off).boxShadow.match(/rgba?\([^)]*\)/)[0];
-    return { n: T.length, bad: bad.length, sam: labs.includes('Allowed: Sam'), snd: labs.includes('Sound: Front Door Reader'), fast: labs.includes('Fast mode: Kitchen Bridge'), lock: labs.includes('Lockout: Garage Reader'), auto: labs.includes('Automatic updates: Garage Reader') && labs.includes('Automatic updates: Office BP2'),
+    return { n: T.length, bad: bad.length, sam: labs.includes('Allowed: Sam'), snd: labs.includes('Sound: Front Door Reader'), fast: labs.includes('Fast mode: Kitchen Bridge'), lock: labs.includes('Pause after wrong taps: Garage Reader'), auto: labs.includes('Automatic updates: Garage Reader') && labs.includes('Automatic updates: Office BP2'),
       offEdge: window.__cr(col, getComputedStyle(off.closest('.tc,.sg,.job') || document.body).backgroundColor), offEdgeSunk: window.__cr(col, getComputedStyle(document.querySelector('.sg')).backgroundColor) }; });
   await chk('PAGE-069', F.a11y, 'Toggles: role=switch, aria-checked in step with the “on” class, labels say what and whose', async () => [tgl.n > 20 && !tgl.bad && tgl.sam && tgl.snd && tgl.fast && tgl.lock && tgl.auto, tgl]);
   await chk('PAGE-070', F.a11y, 'Light mode: a toggle’s off edge is at least 3:1 against its card and the settings group', async () => [tgl.offEdge >= 3 && tgl.offEdgeSunk >= 3, tgl]);
@@ -454,15 +481,15 @@ scenario('desk-controls', { width: 1400 }, async ({ p, f, errs }) => {
       set('Chase'); await __w(400); out.chase = cap(); out.chaseLit = __lit(__card(/Front/).querySelector('[data-twin]')).length;
       set('Welcome'); await __w(500); out.welcome = cap(); set('Pulse'); await __w(300); out.pulse = cap(); set('Fireworks'); await __w(300); out.show = cap();
       set('Locked out'); await __w(300); out.locked = cap(); h.states[e] = st; __push(); await __w(300); out.back = __card(/Front/).querySelector('.tw-sub').textContent; return out; });
-    return [r.chase === 'Reading a band…' && r.chaseLit >= 3 && /^Welcome, Morgan's MagicBand\+$/.test(r.welcome) && r.pulse === 'Turned away' && r.show === 'Light show: Fireworks' && r.locked === 'Locked out' && /circling/.test(r.back), r]; });
+    return [r.chase === 'Reading a band…' && r.chaseLit >= 3 && /^Welcome, Morgan's MagicBand\+$/.test(r.welcome) && r.pulse === 'Turned away' && r.show === 'Light show: Fireworks' && r.locked === 'Paused' && /circling/.test(r.back), r]; });
   // services wired from the page
   await chk('PAGE-084', F.lockdown, 'Lockdown switches and night times call set_settings (lockdown, lockdown_from)', async () => {
     const r = await f.evaluate(async () => { const n0 = __C(); document.querySelector('[data-stg="lockdown"]').click(); await __w(200); const t = document.querySelector('[data-st="lockdown_from"]'); t.value = '22:30'; t.dispatchEvent(new Event('change')); await __w(300);
       return { calls: __since(n0).filter(c => c[3] === 'set_settings').map(c => c[4]), msg: $('rules-msg').textContent }; });
     return [r.calls.some(c => c.lockdown === true) && r.calls.some(c => c.lockdown_from === '22:30') && /Saved/.test(r.msg), r]; });
-  await chk('PAGE-085', F.lockdown, 'Lockdown card: open state, who gets in during lockdown (Morgan), the alarm list from Home Assistant', async () => {
-    const r = await f.evaluate(() => ({ t: $('rules').textContent, alarms: [...document.querySelectorAll('[data-st="lockdown_alarm"] option')].map(o => o.textContent) }));
-    return [/Open/.test(r.t) && /only Morgan gets in/.test(r.t) && r.alarms.includes('House alarm'), r]; });
+  await chk('PAGE-085', F.lockdown, 'Lockdown fold (under the people): its title says off, inside who gets in during lockdown (Morgan) and the alarm list from Home Assistant', async () => {
+    const r = await f.evaluate(() => ({ t: $('rules').textContent, sum: $('rules-sum').textContent, under: !!($('people').compareDocumentPosition($('rules-card')) & Node.DOCUMENT_POSITION_FOLLOWING), alarms: [...document.querySelectorAll('[data-st="lockdown_alarm"] option')].map(o => o.textContent) }));
+    return [/Lockdown: off/.test(r.sum) && r.under && /only Morgan gets in/.test(r.t) && r.alarms.includes('House alarm'), r]; });
   await chk('PAGE-086', F.celeb, 'Celebrations: today’s birthday, coming-up previews call play_show, house switches call set_settings', async () => {
     const r = await f.evaluate(async () => { const n0 = __C(); document.querySelector('[data-preview="Thanksgiving"]').click(); await __w(200); document.querySelector('[data-stg="birthday_shows"]').click(); await __w(200);
       return { t: $('celeb').textContent.slice(0, 120), show: (__since(n0).find(c => c[3] === 'play_show') || [])[4], set: (__since(n0).find(c => c[3] === 'set_settings') || [])[4], all: document.querySelectorAll('#celeb details [data-preview]').length }; });
@@ -600,6 +627,11 @@ scenario('reader-first', { width: 1400, opts: { readerFirst: true } }, async ({ 
 
 // ── 5. phone, touch (probe5) ──
 scenario('phone-touch', { width: 390, touch: true }, async ({ p, f, errs }) => {
+  await chk('PAGE-206', F.nav, 'Phone: the ☰ button on the jump bar is a full-size target and shows every section chip (wrapped) until one is picked', async () => {
+    const r = await f.evaluate(async () => { const b = document.querySelector('#jump .jm'), R = b.getBoundingClientRect(), before = getComputedStyle($('jump')).flexWrap; b.click(); await __w(100);
+      const open = getComputedStyle($('jump')).flexWrap, exp = document.querySelector('#jump .jm').getAttribute('aria-expanded'); document.querySelector('#jump a[data-go="s-people"]').click(); await __w(100);
+      return { w: R.width, h: R.height, before, open, exp, after: getComputedStyle($('jump')).flexWrap }; });
+    return [r.w >= 44 && r.h >= 44 && r.before === 'nowrap' && r.open === 'wrap' && r.exp === 'true' && r.after === 'nowrap', r]; });
   await chk('PAGE-115', F.touch, 'Touch emulation: the page sees a coarse pointer', async () => [await f.evaluate(() => matchMedia('(pointer:coarse)').matches)]);
   await chk('PAGE-196', F.nav, 'Phone: the jump chips fade at the edge they scroll past, and a back-to-top button appears after scrolling down and returns to the top', async () => {
     const r = await f.evaluate(async () => { const t = $('totop'), mask = getComputedStyle($('jump')).maskImage || getComputedStyle($('jump')).webkitMaskImage;
@@ -619,9 +651,9 @@ scenario('phone-touch', { width: 390, touch: true }, async ({ p, f, errs }) => {
   await chk('PAGE-116', F.layout, 'Phone: one card per person, no table', async () => [pc.tables === 0 && pc.cards === 4, pc]);
   await chk('PAGE-117', F.layout, 'Phone: nothing in People wider than the screen, nothing scrolls sideways (fold-outs open)', async () => [!pc.over.length && !pc.scroll.length, { over: pc.over, scroll: pc.scroll }]);
   await chk('PAGE-118', F.layout, 'Phone: people stacked (2-column head, 1-column fold-outs); weekday boxes and the sound row fit', async () => [pc.cols === 2 && pc.pm === 1 && pc.days.every(x => x <= 374) && pc.wsnd.every(x => x <= 374), pc]);
-  await chk('PAGE-119', F.layout, 'Phone: band facts in two columns; body font except the IDs (mono)', async () => {
+  await chk('PAGE-119', F.layout, 'Phone: band facts in two columns; body font (last tap) except the IDs (mono)', async () => {
     const r = await f.evaluate(() => { const c = __band("Morgan's MagicBand+"); const dds = [...c.querySelectorAll('dl.kv dd')], dts = [...c.querySelectorAll('dl.kv dt')].map(x => x.textContent); const fam = i => getComputedStyle(dds[i]).fontFamily;
-      return { cols: getComputedStyle(c.querySelector('dl.kv')).gridTemplateColumns.split(' ').length, owner: fam(dts.indexOf('Owner')), nfc: fam(dts.indexOf('NFC ID')), bt: fam(dts.indexOf('Bluetooth')) }; });
+      return { cols: getComputedStyle(c.querySelector('dl.kv')).gridTemplateColumns.split(' ').length, owner: fam(dts.indexOf('Last tap')), nfc: fam(dts.indexOf('NFC ID')), bt: fam(dts.indexOf('Bluetooth')) }; });
     return [r.cols === 2 && !/Mono/.test(r.owner) && /Mono/.test(r.nfc) && /Mono/.test(r.bt), r]; });
   const tt = await f.evaluate(() => { const min = (sel, dim) => { const L = [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length && !e.closest('[hidden]')).map(e => e.getBoundingClientRect()[dim || 'height']); return L.length ? Math.round(Math.min(...L) * 10) / 10 : null; };
     const tgs = [...document.querySelectorAll('.tg')].filter(e => e.getClientRects().length); let hit = 0; const miss = [];
@@ -695,9 +727,9 @@ scenario('clean', { width: 1400, opts: { clean: true } }, async ({ p, f, errs })
   const r = await f.evaluate(() => ({ status: $('status').textContent.trim(), attn: $('attn-wrap').hidden, jump: [...document.querySelectorAll('#jump a')].map(a => a.textContent), kpi: [...document.querySelectorAll('#kpis .kpi')].map(k => k.textContent),
     endlock: !!document.querySelector('[data-endlock]'), tags: [...document.querySelectorAll('#readers > section h3')].map(h => h.textContent), unk: $('unknown').textContent }));
   await chk('PAGE-142', F.status, 'Nothing wrong: the status strip says “No problems…” and Needs attention is hidden', async () => [/No problems: readers and bridges online, lists applied/.test(r.status) && r.attn, r], await fullShot(p, f, 'clean'));
-  await chk('PAGE-143', F.nav, 'Nothing wrong: six jump chips (no Needs attention); Readers OK 2 / 2 “online, list applied”; New bands 0 “none waiting”', async () =>
-    [r.jump.length === 6 && !r.jump.some(j => /attention/.test(j)) && r.kpi.some(k => /Readers OK2 \/ 2online, list applied/.test(k)) && r.kpi.some(k => /New bands0none waiting/.test(k)), r]);
-  await chk('PAGE-144', F.lockout, 'Nothing wrong: no End lockout now anywhere; no Locked out or Not paired tags', async () => [!r.endlock && !r.tags.some(t => /Locked out|Not paired/.test(t)), r.tags]);
+  await chk('PAGE-143', F.nav, 'Nothing wrong: seven jump chips (no Needs attention); Readers OK 2 / 2 “online, list applied”; New bands 0 “none waiting”', async () =>
+    [r.jump.length === 7 && !r.jump.some(j => /attention/.test(j)) && r.kpi.some(k => /Readers OK2 \/ 2online, list applied/.test(k)) && r.kpi.some(k => /New bands0none waiting/.test(k)), r]);
+  await chk('PAGE-144', F.lockout, 'Nothing wrong: no End the pause anywhere; no Paused or Not paired tags', async () => [!r.endlock && !r.tags.some(t => /Paused|Not paired/.test(t)), r.tags]);
   await chk('PAGE-145', F.render, 'No console errors or page errors (nothing wrong)', async () => [!errs.length, errs]);
 });
 
@@ -718,7 +750,7 @@ scenario('old-firmware', { width: 1400, opts: { oldFirmware: true } }, async ({ 
 // ── 9. firmware without Automatic updates / Time zone (0.10.30) ──
 scenario('no-auto-updates', { width: 1400, opts: { autoUpdates: false } }, async ({ p, f, errs }) => {
   const r = await f.evaluate(() => { window.__openAll(); return { hp: [...document.querySelectorAll('#readers details.hp .row')].map(x => x.textContent), br: [...document.querySelectorAll('#bridges .row')].map(x => x.textContent.trim().slice(0, 30)),
-    lock: [...document.querySelectorAll('#readers .sg h4')].some(h => /Refused-tap lockout/.test(h.textContent)), tz: document.querySelectorAll('select[data-sel$="_time_zone"]').length }; });
+    lock: [...document.querySelectorAll('#readers .sg h4')].some(h => /Pause after wrong taps/.test(h.textContent)), tz: document.querySelectorAll('select[data-sel$="_time_zone"]').length }; });
   await chk('PAGE-150', F.autoupd, 'Without the entities: no Automatic updates or Time zone rows on reader Health or bridge cards; the other newer settings stay', async () =>
     [!r.hp.some(x => /Automatic updates|Time zone/.test(x)) && !r.br.some(x => /Automatic updates|Time zone/.test(x)) && r.tz === 0 && r.lock, r]);
   await chk('PAGE-151', F.render, 'No console errors or page errors (no Automatic updates)', async () => [!errs.length, errs]);
@@ -729,9 +761,9 @@ scenario('combo', { width: 1400, opts: { night: true, lockdown: true, guestPass:
   await chk('PAGE-152', F.night, 'Night now: both readers carry a Night tag and the Night group says “Night now.”', async () => {
     const r = await f.evaluate(() => { window.__openAll(); return { tags: [...document.querySelectorAll('#readers > section h3')].map(h => /Night/.test(h.textContent)), hint: [...__card(/Front/).querySelectorAll('.sg')].find(g => /^Night/.test(g.querySelector('h4').textContent)).querySelector('.hint').textContent }; });
     return [r.tags.every(Boolean) && r.tags.length === 2 && /^Night now\. Tonight: /.test(r.hint), r]; });
-  await chk('PAGE-153', F.lockdown, 'Lockdown on: the card says Lockdown (by hand); the status strip has “Lockdown is on”; it is not in the Needs attention list', async () => {
-    const r = await f.evaluate(() => ({ rules: $('rules').textContent.slice(0, 80), st: [...document.querySelectorAll('#status .pchip')].map(x => x.className + ':' + x.textContent.trim()), pr: $('probs').textContent }));
-    return [/Lockdown by hand/.test(r.rules) && r.st.some(s => /pchip w:• Lockdown is on/.test(s)) && !/Lockdown is on/.test(r.pr), r]; });
+  await chk('PAGE-153', F.lockdown, 'Lockdown on: the fold’s title says Lockdown: on (by hand); the status strip has “Lockdown is on”; it is not in the Needs attention list', async () => {
+    const r = await f.evaluate(() => ({ rules: $('rules-sum').textContent.slice(0, 80), st: [...document.querySelectorAll('#status .pchip')].map(x => x.className + ':' + x.textContent.trim()), pr: $('probs').textContent }));
+    return [/Lockdown: on.*by hand/.test(r.rules) && r.st.some(s => /pchip w:• Lockdown is on/.test(s)) && !/Lockdown is on/.test(r.pr), r]; });
   await chk('PAGE-154', F.guest, 'Expired guest pass: the summary shows the past end date, 0 uses left and “not now”', async () => {
     const r = await f.evaluate(() => document.querySelector('#person-Sam .pc-n').textContent); return [/Guest · Mo We Fr 11:00–14:00 · 0 uses left · until .* · not now/.test(r), r]; });
   await chk('PAGE-155', F.rgbw, 'RGBW ring: Ring type shows RGBW warm white and the twin draws the white channel as warm white (rgb(255,235,204))', async () => {
@@ -824,19 +856,20 @@ scenario('reader-time-zone-pacific', { width: 1400, tz: 'America/Los_Angeles', o
 // ── 14. the page's controls reach only MagicbHAnds devices ──
 scenario('household-member', { width: 1400, opts: { admin: false, history: false, historyError: 'Unauthorized', reject: '^magicband\\.(list|list_bluetooth_bands|history|add_person|update_person|remove_person|assign_band|unassign_band|remove_band|set_guest_pass|set_settings|set_band_access|enrol|stop_enrolment|link_bluetooth|set_snapshot_days|set_reader_camera)$', rejectWith: 'Unauthorized' } }, async ({ p, f, errs }) => {
   const r = await f.evaluate(() => ({
-    note: !$('ro-note').hidden && /household member/.test($('ro-note').textContent),
+    note: !$('ro-note').hidden && /View only for people and bands/.test($('ro-note').textContent) && $('ro-note').getBoundingClientRect().height < 80,
     chips: [...document.querySelectorAll('#jump a')].map(a => a.textContent.replace(/\d+$/, '').trim()),
-    hidden: ['s-taps', 'hist', 'rules-card', 'enrol', 'addp', 's-celeb', 'celeb', 'passport'].filter(id => $(id).offsetParent !== null),
-    jobs: ['j-unknown', 'j-link', 'j-types'].filter(id => !$(id).hidden),
+    lockSum: $('rules-card').offsetParent !== null && /Lockdown: (on|off)/.test($('rules-sum').textContent), lockSet: !!document.querySelector('#rules .set') && document.querySelector('#rules .set').offsetParent !== null,
+    hidden: ['s-taps', 'hist', 'enrol', 'addp', 's-celeb', 'celeb', 'passport'].filter(id => $(id).offsetParent !== null),
+    jobs: ['j-link', 'j-types'].filter(id => !$(id).hidden), unk: !$('j-unknown').hidden, unkForm: !!document.querySelector('#unknown [data-u-go],#unknown select'), unkText: $('unknown').textContent,
     enabled: [...document.querySelectorAll('#people button,#people input,#people select,#bands select,#bands button:not(.sparkbtn)')].filter(e => !e.disabled && e.offsetParent !== null).map(e => e.id || e.className).slice(0, 8),
     why: (document.querySelector('#people button[disabled]') || {}).title,
     readers: [...document.querySelectorAll('#readers .tg,#readers select')].filter(e => !e.disabled).length,
     adminCalls: window.parent.__calls.filter(c => c[0] === 'ws' && /^(list|history|list_bluetooth_bands)$/.test(c[3] || '')).length }));
-  await chk('PAGE-188', F.member, 'Household member: one note at the top says what they can and can’t do', async () => [r.note, r]);
-  await chk('PAGE-189', F.member, 'Household member: Recent taps, Lockdown, enrolment, Add someone, Celebrations and the passport are hidden, and Recent taps and Celebrations aren’t in the jump menu', async () =>
-    [!r.hidden.length && !r.chips.includes('Recent taps') && !r.chips.includes('Celebrations') && r.chips.includes('People'), r]);
-  await chk('PAGE-190', F.member, 'Household member: People and Bands controls are switched off with “Only a Home Assistant administrator can change this”; reader settings stay usable; New bands and linking jobs are hidden', async () =>
-    [!r.enabled.length && /administrator/.test(r.why || '') && r.readers > 0 && !r.jobs.length, r]);
+  await chk('PAGE-188', F.member, 'Household member: one short note at the top says what they can and can’t do', async () => [r.note, r]);
+  await chk('PAGE-189', F.member, 'Household member: Recent taps, enrolment, Add someone, Celebrations and the passport are hidden, and Recent taps, Celebrations and Passport aren’t in the jump menu; the Lockdown state shows, its settings don’t', async () =>
+    [!r.hidden.length && !r.chips.includes('Recent taps') && !r.chips.includes('Celebrations') && !r.chips.includes('Passport') && r.chips.includes('People') && r.lockSum && !r.lockSet, r]);
+  await chk('PAGE-190', F.member, 'Household member: People and Bands controls are switched off with “Only a Home Assistant administrator can change this”; reader settings stay usable; linking jobs are hidden; a new band is a read-only line saying an administrator can give it an owner', async () =>
+    [!r.enabled.length && /administrator/.test(r.why || '') && r.readers > 0 && !r.jobs.length && (!r.unk || (!r.unkForm && /administrator can give it an owner/.test(r.unkText))), r]);
   const m2 = await f.evaluate(() => ({
     folds: [...document.querySelectorAll('#people details.ps,#bands details.more:not(.bdet)')].filter(d => d.offsetParent !== null).length,
     details: [...document.querySelectorAll('#bands details.bdet')].filter(d => d.offsetParent !== null).length,
@@ -844,6 +877,9 @@ scenario('household-member', { width: 1400, opts: { admin: false, history: false
     send: !!$('send').offsetParent && $('send').querySelectorAll('button').length }));
   await chk('PAGE-194', F.member, 'Household member: no Manage or Settings fold-outs to change people and bands (only read-only rows and band Details), the note says to ask a Home Assistant administrator, and Shows (sending to the bands) is still there', async () =>
     [m2.folds === 0 && m2.details > 0 && m2.ask && m2.chips.includes('Shows') && m2.send === 12, m2]);
+  await chk('PAGE-207', F.member, 'Household member: bands are listed lowest battery first until they pick another order', async () => {
+    const r = await f.evaluate(() => ({ sort: $('b-sort').value, bats: [...document.querySelectorAll('#bands section.band')].map(c => { const m = c.textContent.match(/(\d+)%/); return m ? +m[1] : null; }).filter(x => x != null) }));
+    return [r.sort === 'battery' && r.bats.length > 1 && r.bats.every((v, i, a) => !i || a[i - 1] <= v), r]; });
   await chk('PAGE-191', F.member, 'Household member: the page doesn’t ask Home Assistant for the administrators-only lists and history (no Unauthorized errors)', async () => [r.adminCalls === 0 && !errs.length, { calls: r.adminCalls, errs }]);
 });
 
