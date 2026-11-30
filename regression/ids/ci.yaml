@@ -46,7 +46,7 @@ CI-043: "A private term in a file name or path is caught (tracked tree and the c
 CI-044: "Binary files: a private term in a PNG text chunk, in a UTF-16 string, and in a .zip member's name or content is caught (tree and history) without echoing it; credentials rules don't apply to binary runs"
 CI-045: "ci.yml runs the privacy guard as the standard's reusable privacy.yml, pinned to v1.4.0 by commit: on pull requests (loaded from main, no private terms) and, with the private terms, only for pushes to main and Run workflow on main; the release waits for the private-terms check"
 CI-046: "The sign job checks the commit is on main (as release does) before it installs anything or touches the key, with the full history checked out"
-CI-047: "The sign job (holds OTA_SIGNING_KEY) installs only hash-pinned packages: pip --require-hashes --no-deps from .github/requirements-signing*.txt, every package pinned with == and a sha256 hash, esptool at the version the CI tooling expects"
+CI-047: "The sign job (holds OTA_SIGNING_KEY) installs only hash-pinned packages: pip --require-hashes --no-deps from .github/requirements-signing*.txt, every package pinned with == and a sha256 hash, esptool pinned at the version its regenerate note names"
 CI-048: "The attestation check in docs/security.md and the release job pins the signer workflow and the main branch, not only the repository"
 CI-049: "A control byte (\\x01) and non-UTF-8 bytes in an added line don't hide the rest of the commit: a term later in the same file, in another file and in a binary of that commit are all caught, and the guard doesn't crash"
 CI-050: "Binaries whose names contain a double quote, a backslash or ' and ' are scanned (added, and modified), even when removed again in the same push"

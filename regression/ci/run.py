@@ -1102,7 +1102,7 @@ def workflow_checks() -> None:
 
     @check("CI-047", F_WF, "The sign job (holds OTA_SIGNING_KEY) installs only hash-pinned packages: pip "
            "--require-hashes --no-deps from .github/requirements-signing*.txt, every package pinned with == and a "
-           "sha256 hash, esptool at the version the CI tooling expects")
+           "sha256 hash, esptool pinned at the version its regenerate note names")
     def _():
         installs = [line.strip() for s in _steps(jobs["sign"]) for line in (s.get("run") or "").splitlines()
                     if re.search(r"\bpip3? install\b", line)]
@@ -1125,8 +1125,13 @@ def workflow_checks() -> None:
                 assert hashes, f"{rel}: {head} has no sha256 hash"
                 assert len(hashes) == req.count("--hash="), f"{rel}: {head} has a hash that isn't sha256"
                 names.add(head.split("==")[0].lower())
-        assert "esptool" in names and "esptool==5.4.0" in (REPO / ".github/requirements-signing.txt").read_text()
-        return f"{len(names)} packages pinned by hash"
+        signing = (REPO / ".github/requirements-signing.txt").read_text()
+        pinned = re.search(r"^esptool==([\w.]+) ", signing, re.M)
+        named = re.search(r"requirements-signing\.in \(esptool==([\w.]+)\)", signing)
+        assert "esptool" in names and pinned and named, "esptool pin or its regenerate note is missing"
+        # A Dependabot bump that only edits the note (as in PR #59) leaves the old pin: the note and pin must agree
+        assert pinned.group(1) == named.group(1), f"note says esptool {named.group(1)}, pinned {pinned.group(1)}"
+        return f"{len(names)} packages pinned by hash; esptool {pinned.group(1)}"
 
     @check("CI-048", F_WF, "The attestation check in docs/security.md and the release job pins the signer workflow "
            "and the main branch, not only the repository")
