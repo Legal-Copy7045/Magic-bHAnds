@@ -146,9 +146,14 @@ class Band:
 
 def _check_window(current_from: str | None, current_until: str | None, new_from, new_until) -> None:
     """Refuse a daily window whose start equals its end: it would leave no time to get in (07:00 to 07:00 isn't
-    "any time"; leaving both empty is)."""
+    "any time"; leaving both empty is). An empty start is 00:00, and an empty start with an end of 00:00 means the
+    whole day (see _in_window), so only two set, equal times are refused."""
     f = current_from if new_from == "keep" else (new_from.strftime("%H:%M") if new_from else None)
     u = current_until if new_until == "keep" else (new_until.strftime("%H:%M") if new_until else None)
+    _refuse_equal(f, u)
+
+
+def _refuse_equal(f: str | None, u: str | None) -> None:
     if f and u and f == u:
         raise ValueError(f"The start and end are both {f}, which leaves no time to get in. "
                          "Leave both empty for any time of day.")
@@ -159,7 +164,11 @@ def _in_window(now: datetime, access_from: str | None, access_until: str | None,
     start, end = _parse_time(access_from), _parse_time(access_until)
     if start is None and end is None:
         return days is None or WEEKDAYS[now.weekday()] in days
+    if start is None and end == time(0, 0):
+        end = None  # "until 00:00" with no start: until midnight, i.e. the whole day
     start, end, t = start or time(0, 0), end or time(23, 59, 59), now.time()
+    if end == time(23, 59, 59) and start <= t:
+        return days is None or WEEKDAYS[now.weekday()] in days
     if start <= end:
         return (days is None or WEEKDAYS[now.weekday()] in days) and start <= t < end
     # Overnight (e.g. 22:00-06:00): the part after midnight belongs to the day it started.
@@ -334,6 +343,9 @@ class MagicBandRegistry:
                 if _parse_time(value) is None:
                     raise ValueError(f"{key} must be a time (HH:MM)")
                 value = _parse_time(value).strftime("%H:%M")
+                other = "lockdown_until" if key == "lockdown_from" else "lockdown_from"
+                _refuse_equal(value, changes.get(other) and _parse_time(changes[other]) and _parse_time(changes[other]).strftime("%H:%M")
+                              or self.settings[other])
             if key == "lockdown_alarm":
                 value = value or None
                 if value and not str(value).startswith("alarm_control_panel."):

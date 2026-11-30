@@ -994,7 +994,10 @@ def _register_services(hass: HomeAssistant) -> None:
                 kwargs[key] = call.data[field_name] or None
         if kwargs.get("expires") is not None and kwargs["expires"].tzinfo is None:
             kwargs["expires"] = kwargs["expires"].replace(tzinfo=dt_util.get_default_time_zone())
-        registry.set_band_access(uid, **kwargs)
+        try:
+            registry.set_band_access(uid, **kwargs)
+        except ValueError as err:
+            raise ServiceValidationError(str(err)) from err
 
     async def set_guest_pass(call: ServiceCall) -> None:
         """When a guest's bands work: dates, number of uses, a daily window. Makes the person a guest."""
@@ -1016,7 +1019,10 @@ def _register_services(hass: HomeAssistant) -> None:
             kwargs["uses_left"] = call.data["uses"]
         if kwargs.get("valid_from") and kwargs.get("valid_until") and kwargs["valid_until"] <= kwargs["valid_from"]:
             raise ServiceValidationError("The pass has to end after it starts")
-        registry.set_guest_pass(person.id, **kwargs)
+        try:
+            registry.set_guest_pass(person.id, **kwargs)
+        except ValueError as err:
+            raise ServiceValidationError(str(err)) from err
 
     async def set_settings(call: ServiceCall) -> dict[str, Any]:
         """Lockdown and celebration settings for the whole house."""

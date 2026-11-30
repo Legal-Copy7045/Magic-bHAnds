@@ -91,7 +91,7 @@
         "data": {
           "show_in_sidebar": "Show MagicbHAnds in the sidebar",
           "battery_reminder_level": "Charge reminder at (%)",
-          "snapshot_days": "Keep tap snapshots for (days)"
+          "snapshot_days": "Keep tap pictures for (days)"
         },
         "data_description": {
           "show_in_sidebar": "The management page: bands, people, readers and bridges. Turn it off if you show the page somewhere else, such as in your own set of dashboards.",
@@ -119,7 +119,7 @@
     "abort": {
       "no_bands": "No bands yet. Tap a band on a MagicBand reader first.",
       "no_people": "No people yet. Add one first.",
-      "no_bluetooth_bands": "No MagicBand+ has been heard over Bluetooth yet. Its beacon comes about every 15 minutes: check back later.",
+      "no_bluetooth_bands": "No MagicBand+ has been heard over Bluetooth yet. Its beacon comes about every 15 minutes: check back later, or use Wake bands under Needs attention → Link Bluetooth on the MagicbHAnds page to make bands nearby advertise now.",
       "invalid_band": "That isn't a valid band ID (4, 7 or 10 bytes of hex), so it can't be given to anyone. The person was added; remove the band instead."
     }
   },

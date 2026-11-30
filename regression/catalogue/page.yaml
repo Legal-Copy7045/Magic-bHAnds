@@ -202,3 +202,8 @@
   docs: docs/integration.md#management-page
   match:
   - '^[a-z]+:(PAGE\-193|PAGE\-194|PAGE\-195|PAGE\-196|PAGE\-197|PAGE\-198|PAGE\-199) '
+- feature: 'Walkthrough ideas (0.10.45): Allowed and Lockdown switches on each person, quick guest passes, Lockdown fold with its state for everyone, compact band cards, Hardware and power fold, current jump chip, ☰ on phones, Passport chip, member battery-first'
+  since: 0.10.45
+  docs: docs/integration.md#management-page
+  match:
+  - '^[a-z]+:(PAGE\-200|PAGE\-201|PAGE\-202|PAGE\-203|PAGE\-204|PAGE\-205|PAGE\-206|PAGE\-207|PAGE\-208|PAGE\-209) '

@@ -168,5 +168,26 @@ int main() {
     if (!reader_pair(st, K2).empty() || !reader_key_ok(st, K2)) why += "couldn't pair again after unpair; ";
     result("FW-135", why.empty(), why.empty() ? "unpair refuses a wrong or empty key, clears every key byte with the right one, and is a no-op when unpaired" : why);
   }
+    // FW-238 an expired request stays closed across the millis() wrap, and the reader forgets it after the cooldown
+  {
+    std::string why;
+    ReaderKey st{}, pend{};
+    uint32_t until = 0;
+    reader_request_pair(st, pend, until, K1, 1000);
+    const uint32_t made = 1000;
+    for (uint32_t later : {made + PAIR_CONFIRM_MS, made + 0x80000000u + 1000, made + 0xFFFFFFFFu - 1000})
+      if (reader_confirm_pair(st, pend, until, later)) why += "confirmed at +" + std::to_string(later - made) + " ms; ";
+    if (reader_paired(st)) why += "paired after expiry; ";
+    reader_expire_pair(pend, until, made + PAIR_CONFIRM_MS + 1);
+    if (!reader_paired(pend)) why += "forgot the request during its cooldown; ";
+    reader_expire_pair(pend, until, made + 2 * PAIR_CONFIRM_MS);
+    if (reader_paired(pend)) why += "kept the request after the cooldown; ";
+    if (reader_confirm_pair(st, pend, until, made + 0xFFFFFFFFu + 1 + 1000)) why += "confirmed a forgotten request after a full wrap; ";
+    ReaderKey st3{}, pend3{};
+    uint32_t until3 = 0;
+    reader_request_pair(st3, pend3, until3, K1, 0xFFFFFFFFu - 1000);  // a request made just before millis() wraps
+    if (!reader_confirm_pair(st3, pend3, until3, 1000)) why += "a tap just after the wrap didn't confirm a fresh request; ";
+    result("FW-238", why.empty(), why.empty() ? "expired request never confirms (at the deadline, +24.9 days, +49.7 days); forgotten after the cooldown; a request across the wrap still confirms" : why);
+  }
   return 0;
 }

@@ -1044,12 +1044,41 @@ async def test_a_reader_that_reconnects_gets_the_list_at_once(
 
 async def test_an_access_window_that_starts_when_it_ends_is_refused(hass: HomeAssistant, setup_integration) -> None:
     """07:00 to 07:00 would leave no time to get in (it isn't "any time"), so the services refuse it."""
-    from homeassistant.exceptions import HomeAssistantError
 
     await _person_with_band(hass)
-    with pytest.raises((HomeAssistantError, ValueError), match="no time to get in"):
+    from homeassistant.exceptions import ServiceValidationError
+
+    # a validation error (shown to the user), not an unexpected exception with a traceback in the log
+    with pytest.raises(ServiceValidationError, match="no time to get in"):
         await hass.services.async_call(DOMAIN, "set_band_access", {"band": TAG, "from": "07:00", "until": "07:00"},
                                        blocking=True)
     await hass.services.async_call(DOMAIN, "set_band_access", {"band": TAG, "from": "07:00", "until": "19:00"}, blocking=True)
-    with pytest.raises((HomeAssistantError, ValueError), match="no time to get in"):
+    with pytest.raises(ServiceValidationError, match="no time to get in"):
         await hass.services.async_call(DOMAIN, "set_band_access", {"band": TAG, "until": "07:00"}, blocking=True)
+
+
+def test_until_midnight_with_no_start_is_the_whole_day() -> None:
+    """An empty start with an end of 00:00 means until midnight: every hour of the day, not none."""
+    from datetime import datetime
+
+    from custom_components.magicband.registry import _in_window
+
+    hours = [_in_window(datetime(2026, 11, 30, h, 30), None, "00:00", None) for h in range(24)]
+    assert all(hours)
+    assert _in_window(datetime(2026, 11, 30, 23, 59, 59, 500000), None, None, None)
+    assert not _in_window(datetime(2026, 11, 30, 21, 0), "07:00", "19:00", None)
+    assert _in_window(datetime(2026, 11, 30, 21, 0), "19:00", "07:00", None)
+
+
+async def test_guest_hours_can_be_swapped_and_night_lockdown_needs_two_times(hass: HomeAssistant, setup_integration) -> None:
+    """Sending from and until together swaps a pass to overnight; equal night-lockdown times are refused."""
+    from homeassistant.exceptions import ServiceValidationError
+
+    await hass.services.async_call(DOMAIN, "add_person", {"name": "Jordan", "guest": True}, blocking=True)
+    await hass.services.async_call(DOMAIN, "set_guest_pass", {"person": "Jordan", "from": "07:00", "until": "19:00"}, blocking=True)
+    await hass.services.async_call(DOMAIN, "set_guest_pass", {"person": "Jordan", "from": "19:00", "until": "07:00"}, blocking=True)
+    with pytest.raises(ServiceValidationError, match="no time to get in"):
+        await hass.services.async_call(DOMAIN, "set_settings", {"lockdown_from": "23:00", "lockdown_until": "23:00"},
+                                       blocking=True, return_response=True)
+    with pytest.raises(ServiceValidationError, match="no time to get in"):
+        await hass.services.async_call(DOMAIN, "set_settings", {"lockdown_from": "06:00"}, blocking=True, return_response=True)

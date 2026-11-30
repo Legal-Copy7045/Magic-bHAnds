@@ -1,6 +1,6 @@
 # Stable IDs for the integration tests (regression/integration/run.py). Append-only: never renumber or
 # reuse an ID. Renamed a test? Edit its line here to keep its ID.
-# highest issued: INT-252
+# highest issued: INT-254
 INT-001: "tests/test_beacons.py::test_parse"
 INT-002: "tests/test_beacons.py::test_real_beacons_make_two_bands"
 INT-003: "tests/test_beacons.py::test_nearby_goes_off_after_missed_beacons"
@@ -253,3 +253,5 @@ INT-249: "tests/test_features.py::test_a_picture_that_arrives_after_a_reload_doe
 INT-250: "tests/test_magicband.py::test_configure_without_the_sidebar_page_keeps_people_and_bands_on_top"
 INT-251: "tests/test_security.py::test_band_ids_reach_the_log_only_shortened"
 INT-252: "tests/test_features.py::test_an_access_window_that_starts_when_it_ends_is_refused"
+INT-253: "tests/test_features.py::test_until_midnight_with_no_start_is_the_whole_day"
+INT-254: "tests/test_features.py::test_guest_hours_can_be_swapped_and_night_lockdown_needs_two_times"

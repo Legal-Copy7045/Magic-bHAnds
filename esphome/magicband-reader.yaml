@@ -23,7 +23,7 @@ substitutions:
   timezone: America/New_York
   name: magicband-reader
   friendly_name: MagicBand Reader
-  project_version: "0.10.44"
+  project_version: "0.10.45"
   firmware_manifest: https://legal-copy7045.github.io/Magic-bHAnds/reader/manifest.json
   # LED ring or strip. These are only the first-boot defaults: "LED count" and
   # "LED colour order" are settings on the reader's device page, so the web
@@ -2175,9 +2175,10 @@ text_sensor:
     entity_category: diagnostic
 
 interval:
-  # Ends a refused-tap lockout when its time is up.
+  # Ends a refused-tap lockout when its time is up; forgets a pairing request whose window and cooldown have passed.
   - interval: 5s
     then:
+      - lambda: 'magicband::reader_expire_pair(id(pending_key), id(pending_until), millis());'
       - if:
           condition:
             lambda: 'return id(lockout_until) != 0 && static_cast<int32_t>(millis() - id(lockout_until)) >= 0;'

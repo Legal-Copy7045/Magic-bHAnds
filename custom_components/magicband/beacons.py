@@ -679,7 +679,7 @@ class BeaconTracker:
                     f"After **{display}** was tapped, only **{self.display_name(chosen)}** was heard over "
                     f"Bluetooth. It belongs to {owner.name if owner else 'someone'}, so linking it would "
                     "let this NFC band in as theirs. It wasn't linked automatically.\n\n"
-                    "If it is the same band, link it by hand: **Connect Bluetooth** on the MagicbHAnds page, or "
+                    "If it is the same band, link it by hand: **Link Bluetooth** on the MagicbHAnds page, or "
                     "**Settings → Devices & services → MagicbHAnds → Configure → People and bands → Link a band's "
                     "Bluetooth**."
                 ),
@@ -713,7 +713,7 @@ class BeaconTracker:
                 f"After **{display}** was tapped, more than one unlinked MagicBand+ was heard over "
                 f"Bluetooth ({names}), so it couldn't tell which is this band.\n\n"
                 "Tap it again with the other bands out of range (or in a metal tin), or link it by hand: "
-                "**Connect Bluetooth** on the MagicbHAnds page, or **Settings → Devices & services → MagicbHAnds → "
+                "**Link Bluetooth** on the MagicbHAnds page, or **Settings → Devices & services → MagicbHAnds → "
                 "Configure → People and bands → Link a band's Bluetooth**."
             ),
             title="MagicbHAnds: which Bluetooth band?",

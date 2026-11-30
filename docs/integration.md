@@ -157,12 +157,13 @@ model shows *MagicBand+* once Bluetooth is linked, *MagicBand* before.
 
 MagicbHAnds adds a **MagicbHAnds** entry to the sidebar: one page for
 everything, read live from Home Assistant. A row of chips under the header
-jumps to each section, and a status strip lists problems first (a reader
-offline, its list not applied, locked out or not paired, lockdown on, a band
-battery at 20% or less), above the totals (click one to jump to it).
+jumps to each section (the one you're in is highlighted), and a status strip
+lists problems first (a reader offline, its list not applied, paused after
+wrong taps or not paired, lockdown on, a band battery at 20% or less), above
+the totals (click one to jump to it).
 
-- **Needs attention** (only when there's something): **New bands to
-  assign** (a band nobody owns yet, tapped on a reader: pick who it's for, or
+- **Needs attention** (only when there's something): **New bands: who owns
+  them?** (a band nobody owns yet, tapped on a reader: pick who it's for, or
   add them, and give it a nickname), **Link Bluetooth to a band** (join a
   MagicBand+'s Bluetooth side to its NFC side; **Wake bands** makes bands
   advertise), **Which kind of band?** (MagicBand+ or standard), and reader
@@ -171,25 +172,32 @@ battery at 20% or less), above the totals (click one to jump to it).
   page through them), let in, turned away or enrolled (administrators only).
   Hover a time for the full date. A turned-away band nobody owns has
   **Assign…**, which jumps to it under New bands.
-- **People:** **Lockdown** first, then who the readers let in, one short row
-  per person: their one-line access summary, their bands and their last tap.
-  Everything to change is in one **Settings** fold-out: the Home Assistant
-  person, **Access** (Allowed, Gets in during lockdown, Guest and the guest
-  pass), **Welcome and birthday** (with a link to the celebration shows) and
-  the **Enrol bands** and **Remove** buttons. Welcome and birthday has the
+- **People:** who the readers let in, one short row per person: their
+  one-line access summary, their bands, their last tap, and two switches:
+  **Allowed** and **🛡️ Lockdown** (gets in during lockdown). The rest is in
+  one **More** fold-out: the Home Assistant person, **Guest pass** (Guest,
+  quick passes for **Today only**, **This weekend** or **One week**, and the
+  pass's dates, uses, daily hours and days; a band's own hours apply too, and
+  both must allow), **Welcome and birthday** (with a link to the celebration
+  shows) and the **Enrol bands** and **Remove** buttons. **Lockdown** is a
+  fold-out under the list: its title says whether the house is in lockdown
+  and why, and inside are its settings. Welcome and birthday has the
   person's **welcome colour** (the readers welcome their bands in it, on the
   ring and on their MagicBand+), welcome sound and birthday. **Enrol bands**:
   the next bands tapped that nobody owns become theirs (a banner shows the
   time left and a Stop button).
-- **Bands:** each card shows the owner, last tap, battery, access and
-  whether it's nearby; **Details** has the NFC and Bluetooth IDs, the
+- **Bands:** each card shows the owner, whether it's nearby, its last tap and
+  battery, and its access when it's limited (rows with nothing to say are
+  left out); a band that isn't allowed in has a red edge and a low battery an
+  amber one; **Details** has the NFC and Bluetooth IDs, the
   closest bridge and the signal at each bridge (a standard MagicBand has no
   Bluetooth, so it shows none of those).
-  **Group by** person, band type, where (closest bridge), nearby or
+  **Group and sort** (a fold-out beside the search) has **Group by** person, band type, where (closest bridge), nearby or
   away, battery, the reader it was last tapped on, allowed in, or whether its
   Bluetooth is linked. **Sort by** owner, name, last tap, last heard, battery
   (lowest first), most taps or signal. A search box finds a band by name,
-  owner, nickname or ID. Grouping and sorting are remembered in that browser.
+  owner, nickname or ID. Grouping and sorting are remembered in that browser;
+  a household member sees the lowest battery first until they pick an order.
   Each band's **Manage** sets its owner and nickname and its **own hours**
   (one **Save** for all of them): a daily time window
   (an end earlier than the start means overnight), days of the week and an
@@ -197,9 +205,10 @@ battery at 20% or less), above the totals (click one to jump to it).
   24 Dec"). A guest's pass applies on top. Each MagicBand+ shows a 7-day
   battery sparkline; click it for a larger 7- or 30-day chart (current level,
   lowest, last charged).
-- **Readers:** **Re-send list to readers**, how long camera pictures are kept,
-  and the **Ring preview** (LEDs or Diffused) are above the cards. Each card
-  has status tags in its title (Online or Offline, Locked out, Night, Not
+- **Readers:** **Send the list again** is above the cards, with an
+  **Options** fold-out for how long tap pictures are kept and the page's
+  **Ring preview** (LEDs or Diffused). Each card
+  has status tags in its title (Online or Offline, Paused, Night, Not
   paired, Lets every band in), a **live twin of its ring** (the same number
   of LEDs, showing what the real ring shows: idle or night glow, the chase
   while a band is read, the welcome with the person's name, the turned-away
@@ -211,18 +220,20 @@ battery at 20% or less), above the totals (click one to jump to it).
   later), and **Restart**; closed, it shows a one-line summary. The header
   shows the first reader's ring, live (on a phone only the live line: the
   Readers section shows the ring). The **Readers OK** total counts readers
-  that are online, have the list, are paired and aren't locked out. (A page that embeds this one can put
+  that are online, have the list, are paired and aren't paused. (A page that embeds this one can put
   its own emblem in the middle of the twin by setting
   `window.MBH_READER_EMBLEM` to SVG drawn in a 100 × 100 box.)
   **Ring and tap settings** has the reader's settings in groups: Waiting for a
   band, Night (set hours or sunset to sunrise, with tonight's times in the
   reader's own **Time zone** setting), Reading
   a band, Welcome (with a picture of its shape, Light up MagicBand+ and Band
-  light-up power), Denied, Refused-tap lockout, Shows, and Hardware (ring
-  type, LED count, colour order, max brightness: these restart the reader,
-  so a change there has to be made twice), and Power (Ring power budget, the
-  last full-power test, and the Full-power test button, which asks for a
-  second tap). They're the same settings as on
+  light-up power), Denied, **Pause after wrong taps** (Home Assistant's
+  Refused-tap lockout: named so it isn't confused with the house Lockdown),
+  and Shows. **Hardware and power** is its own closed fold-out, for whoever
+  built the reader: Hardware (ring type, LED count, colour order, max
+  brightness: these restart the reader, so a change there has to be made
+  twice) and Power (Ring power budget, the last full-power test, and the
+  Full-power test button, which asks for a second tap). They're the same settings as on
   the reader's device page; see [reader.md](reader.md) for what each does.
 - **Camera (optional):** each reader card has a **Camera** choice. Pick a
   camera that sees the reader (a Ring doorbell's live view works) and every
@@ -234,7 +245,7 @@ battery at 20% or less), above the totals (click one to jump to it).
   detection off, or the tap was outside its motion zone), that tap gets no
   picture rather than an old one. Leave it on
   **No camera** if you don't have one. Pictures are kept for 30 days
-  (above the reader cards, or Configure → Settings), in
+  (Readers → Options, or Configure → Settings), in
   `magicbhands_snapshots` in the config folder, and only administrators can
   see them.
 - **Bridges:** each bridge's fast mode, Bluetooth proxy, **Wake bands**,
@@ -249,18 +260,22 @@ battery at 20% or less), above the totals (click one to jump to it).
   through every bridge (the whole house) or just one, which reaches only the
   bands near that bridge.
   Below it, **Celebrations** (holiday and birthday shows after a welcome)
-  and the **tap passport**: everyone's taps, streaks and stamps (the stamps
-  they have, the next tap-count stamp, and all 16 in a fold-out).
+  and the **tap passport** (its own jump chip): everyone's taps, streaks and
+  stamps (their three newest stamps, the next tap-count stamp, and all 16 in
+  a fold-out).
 
 On a phone the jump chips stay at the top as you scroll (they fade at the
-edge to show there are more), and a **↑** button takes you back to the top.
+edge to show there are more, and the current one scrolls into view); **☰**
+shows every chip at once, and a **↑** button takes you back to the top.
 
 The page is for Home Assistant **administrators** (it manages who the
-readers let in). A household member who isn't an administrator sees a note
-saying what they can do and to ask a Home Assistant administrator for the
-rest: they see who's allowed and each band's battery and last tap as
-read-only rows, and can use the readers, bridges and band effects, while
-Recent taps, Lockdown, enrolment, Celebrations and the Manage and Settings
+readers let in). A household member who isn't an administrator sees a
+one-line note saying what they can do and to ask a Home Assistant
+administrator for the rest: they see who's allowed, whether the house is in
+lockdown, new bands waiting for an owner and each band's battery and last
+tap as read-only rows, and can use the readers, bridges and band effects,
+while Recent taps, the Lockdown settings, enrolment, Celebrations, the
+passport and the Manage and More
 fold-outs that change people and bands are hidden. That's
 for clarity only: Home Assistant itself refuses those actions to anyone who
 isn't an administrator.

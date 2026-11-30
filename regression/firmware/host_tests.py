@@ -54,6 +54,7 @@ CHECKS = {
     "FW-132": ("Reader pairing", "Paired reader accepts only its own key (length and every character) and never takes another"),
     "FW-133": ("Reader pairing", "First pairing waits for a tap: PAIRING_PENDING, confirmed by a tap within 2 minutes"),
     "FW-134": ("Reader pairing", "Rejection paths: expired wait, second requester, tap with nothing pending, millis() wrap"),
+    "FW-238": ("Reader pairing", "An expired pairing request never confirms, even across the millis() wrap (24.9 and 49.7 days), and the reader forgets it after the cooldown; a request made just before the wrap still confirms (SEC-001)"),
     "FW-135": ("Reader pairing", "Unpair needs the current key and clears it"),
     "FW-136": ("Reader pairing", "First-pairing hijack (SEC-005): asking again doesn't extend a wait, a competing key gets PAIRING_BUSY, an expired key has a 2-minute cool-down in which other keys may ask"),
     # JS copy
@@ -100,7 +101,7 @@ CHECKS = {
 TESTS = {
     "test_put_dimmed": ["FW-100", "FW-101", "FW-102", "FW-103", "FW-104", "FW-105", "FW-106", "FW-107"],
     "test_shows": ["FW-110", "FW-111", "FW-112", "FW-113", "FW-114"],
-    "test_reader_key": ["FW-130", "FW-131", "FW-132", "FW-133", "FW-134", "FW-135", "FW-136"],
+    "test_reader_key": ["FW-130", "FW-131", "FW-132", "FW-133", "FW-134", "FW-135", "FW-136", "FW-238"],
     "test_lambdas": ["FW-150", "FW-151", "FW-152", "FW-153", "FW-154", "FW-155", "FW-156", "FW-157", "FW-158", "FW-159", "FW-161",
                      "FW-172", "FW-174", "FW-175", "FW-176", "FW-179"],
     "test_guards": ["FW-180", "FW-181", "FW-182", "FW-183"],

@@ -1,7 +1,7 @@
 """Diagnostics download (Settings → Devices & services → MagicbHAnds → ⋮ → Download diagnostics).
 
 Band IDs are what's needed to copy a band, so they're shortened to their last
-four characters; names of people are replaced by placeholders, and Bluetooth
+five characters; names of people are replaced by placeholders, and Bluetooth
 signatures and raw beacons are left out.
 """
 
