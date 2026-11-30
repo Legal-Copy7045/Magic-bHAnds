@@ -109,13 +109,21 @@ inline std::string reader_request_pair(ReaderKey &stored, ReaderKey &pending, ui
   return PAIRING_PENDING;
 }
 
-// A band was tapped: if a first pairing is waiting, this confirms it. Returns true when it did.
+// A band was tapped: if a first pairing is waiting, this confirms it. Returns true when it did. The request's age is
+// counted unsigned from when it was made, so an expired one never looks open again when millis() wraps.
 inline bool reader_confirm_pair(ReaderKey &stored, ReaderKey &pending, uint32_t pending_until, uint32_t now) {
-  if (reader_paired(stored) || !reader_paired(pending) || static_cast<int32_t>(pending_until - now) <= 0)
+  if (reader_paired(stored) || !reader_paired(pending) || now - (pending_until - PAIR_CONFIRM_MS) >= PAIR_CONFIRM_MS)
     return false;
   stored = pending;
   pending.fill(0);
   return true;
+}
+
+// Forgets a request once its window and the cooldown after it have passed (the reader calls this every few seconds),
+// so it can't become confirmable again when the request's age wraps after 49.7 days of millis().
+inline void reader_expire_pair(ReaderKey &pending, uint32_t pending_until, uint32_t now) {
+  if (reader_paired(pending) && now - (pending_until - PAIR_CONFIRM_MS) >= 2 * PAIR_CONFIRM_MS)
+    pending.fill(0);
 }
 
 // Releases the pairing; needs the current key. Returns "" when done.

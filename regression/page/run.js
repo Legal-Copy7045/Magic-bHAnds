@@ -113,12 +113,12 @@ scenario('desk-structure', { width: 1400 }, async ({ p, f, errs }) => {
       rules: !!document.querySelector('#rules [data-stg="lockdown"]'), celeb: !!document.querySelector('#celeb [data-stg="holiday_shows"]'), live: $('lstatus').textContent }));
     return [r.kpis === 6 && r.taps === 10 && r.people === 4 && r.bands === 7 && r.readers === 2 && r.bridges === 2 && r.send === 12 && r.pass === 3 && r.rules && r.celeb && /Live from Home Assistant/.test(r.live), r];
   }, await fullShot(p, f, 'desk-closed'));
-  await chk('PAGE-002', F.nav, 'Sections in order: Needs attention, Recent taps, People, Bands, Readers, Bridges, Shows', async () => {
+  await chk('PAGE-002', F.nav, 'Sections in order: Needs attention, Recent taps, People, Bands, Readers, Bridges, Shows, Tap passport', async () => {
     const r = await f.evaluate(() => [...document.querySelectorAll('h2.sec')].map(h => h.id));
-    return [JSON.stringify(r) === JSON.stringify(['s-attn', 's-taps', 's-people', 's-bands', 's-readers', 's-bridges', 's-shows']), r]; });
+    return [JSON.stringify(r) === JSON.stringify(['s-attn', 's-taps', 's-people', 's-bands', 's-readers', 's-bridges', 's-shows', 's-passport']), r]; });
   await chk('PAGE-003', F.nav, 'Eight jump chips (Needs attention first, with its count; Shows then Passport last), sticky, with a ☰ button for every section', async () => {
     const j = await f.evaluate(() => [...document.querySelectorAll('#jump a')].map(a => a.textContent + '>' + a.dataset.go)); const st = await f.evaluate(() => getComputedStyle($('jump')).position); const jm = await f.evaluate(() => !!document.querySelector('#jump .jm'));
-    return [j.length === 8 && /Needs attention \d+/.test(j[0]) && st === 'sticky' && j[6] === 'Shows>s-shows' && j[7] === 'Passport>s-passport' && jm, { j, st, jm }]; });
+    return [j.length === 8 && /Needs attention \d+/.test(j[0]) && st === 'sticky' && j[6] === 'Shows>s-shows' && j[7] === 'Tap passport>s-passport' && jm, { j, st, jm }]; });
   await chk('PAGE-004', F.nav, 'A jump chip scrolls to its section in place (the srcdoc frame does not navigate)', async () => {
     const y = await f.evaluate(async () => { document.querySelector('#jump a[data-go="s-readers"]').click(); await __w(900); return [Math.round($('s-readers').getBoundingClientRect().top), location.href]; });
     return [y[0] >= 0 && y[0] < 120 && /srcdoc/.test(y[1]), y]; });
@@ -212,6 +212,14 @@ scenario('desk-structure', { width: 1400 }, async ({ p, f, errs }) => {
   await chk('PAGE-205', F.passport, 'Tap passport: at most the three newest stamps up front, “+N more” for the rest (all in the fold-out)', async () => {
     const r = await f.evaluate(() => [...document.querySelectorAll('#passport .ppgot')].map(g => [g.querySelectorAll(':scope > span:not(.sub2)').length, (g.querySelector(':scope > .sub2') || {}).textContent || '']));
     return [r.length > 0 && r.every(([n]) => n <= 3) && r.every(([n, more]) => !more || /^\+\d+ more$/.test(more)), r]; });
+  await chk('PAGE-208', F.guest, 'Changing a guest pass’s daily start sends the end with it, so its hours can be swapped to overnight', async () => {
+    const r = await f.evaluate(async () => { const sam = document.querySelector('#person-Sam'); sam.querySelectorAll('details').forEach(d => d.open = true);
+      const fr = sam.querySelector('[data-gp="from"]'), n0 = __C(); fr.value = '19:00'; fr.dispatchEvent(new Event('change')); await __w(300);
+      const c = __since(n0).find(c => c[0] === 'ws' && c[3] === 'set_guest_pass'); return c ? c[4] : null; });
+    return [!!r && r.from === '19:00' && 'until' in r, r]; });
+  await chk('PAGE-209', F.bands, 'A band whose owner isn’t in the people list keeps that owner selected, so saving its hours doesn’t unassign it', async () => {
+    const r = await f.evaluate(() => { const B = [...document.querySelectorAll('#bands [data-own]')]; return B.map(sel => { const base = JSON.parse(sel.closest('section').querySelector('[data-own-go]').dataset.base); return [base.o, sel.value]; }); });
+    return [r.length > 0 && r.every(([o, v]) => o === v), r]; });
   await chk('PAGE-195', F.bands, 'A band card shows its owner, last tap and battery (access only when limited); the NFC and Bluetooth IDs, closest bridge and signal sit in a Details fold-out', async () => {
     const r = await f.evaluate(() => { const c = __band("Morgan's MagicBand+"); const top = [...c.querySelectorAll(':scope > dl dt')].map(x => x.textContent), d = c.querySelector('details.bdet');
       return { top, owner: (c.querySelector(':scope > p.bo') || {}).textContent, det: d ? [...d.querySelectorAll('dl dt')].map(x => x.textContent) : [], chips: d ? d.querySelectorAll('.chip').length : 0, outside: c.querySelectorAll(':scope > .chips').length, sum: d && d.querySelector('summary').textContent }; });
@@ -867,7 +875,7 @@ scenario('household-member', { width: 1400, opts: { admin: false, history: false
     adminCalls: window.parent.__calls.filter(c => c[0] === 'ws' && /^(list|history|list_bluetooth_bands)$/.test(c[3] || '')).length }));
   await chk('PAGE-188', F.member, 'Household member: one short note at the top says what they can and can’t do', async () => [r.note, r]);
   await chk('PAGE-189', F.member, 'Household member: Recent taps, enrolment, Add someone, Celebrations and the passport are hidden, and Recent taps, Celebrations and Passport aren’t in the jump menu; the Lockdown state shows, its settings don’t', async () =>
-    [!r.hidden.length && !r.chips.includes('Recent taps') && !r.chips.includes('Celebrations') && !r.chips.includes('Passport') && r.chips.includes('People') && r.lockSum && !r.lockSet, r]);
+    [!r.hidden.length && !r.chips.includes('Recent taps') && !r.chips.includes('Celebrations') && !r.chips.includes('Tap passport') && r.chips.includes('People') && r.lockSum && !r.lockSet, r]);
   await chk('PAGE-190', F.member, 'Household member: People and Bands controls are switched off with “Only a Home Assistant administrator can change this”; reader settings stay usable; linking jobs are hidden; a new band is a read-only line saying an administrator can give it an owner', async () =>
     [!r.enabled.length && /administrator/.test(r.why || '') && r.readers > 0 && !r.jobs.length && (!r.unk || (!r.unkForm && /administrator can give it an owner/.test(r.unkText))), r]);
   const m2 = await f.evaluate(() => ({

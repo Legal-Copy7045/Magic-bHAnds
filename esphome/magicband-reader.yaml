@@ -2175,9 +2175,10 @@ text_sensor:
     entity_category: diagnostic
 
 interval:
-  # Ends a refused-tap lockout when its time is up.
+  # Ends a refused-tap lockout when its time is up; forgets a pairing request whose window and cooldown have passed.
   - interval: 5s
     then:
+      - lambda: 'magicband::reader_expire_pair(id(pending_key), id(pending_until), millis());'
       - if:
           condition:
             lambda: 'return id(lockout_until) != 0 && static_cast<int32_t>(millis() - id(lockout_until)) >= 0;'

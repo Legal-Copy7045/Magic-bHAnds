@@ -207,3 +207,5 @@ PAGE-204: "The jump chip for the section you jump to is marked as the current on
 PAGE-205: "Tap passport: at most the three newest stamps up front, \u201c+N more\u201d for the rest (all in the fold-out)"
 PAGE-206: "Phone: the \u2630 button on the jump bar is a full-size target and shows every section chip (wrapped) until one is picked"
 PAGE-207: "Household member: bands are listed lowest battery first until they pick another order"
+PAGE-208: "Changing a guest pass\u2019s daily start sends the end with it, so its hours can be swapped to overnight"
+PAGE-209: "A band whose owner isn\u2019t in the people list keeps that owner selected, so saving its hours doesn\u2019t unassign it"

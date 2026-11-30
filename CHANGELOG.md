@@ -36,6 +36,23 @@ Home Assistant integration share one version number.
 - **Installer page:** a link to the bridge guide, a note that either device
   can go first, and the reader's pairing step under "Then, in Home
   Assistant".
+### Fixed
+- **A band's hours "until 00:00" with no start** (until midnight) let the
+  band in at no time of day; it now means the whole day.
+- **A guest pass's hours can be swapped** to overnight (07:00–19:00 to
+  19:00–07:00) on the page: the start and end are saved together.
+- **Saving a band's hours keeps its owner** when that person isn't in the
+  page's people list (it unassigned the band).
+- A start and end at the same time is refused with a clear message (no
+  error in Home Assistant's log), and so is a night lockdown that starts
+  and ends at the same time (it never locked).
+- **Reader pairing:** a pairing request that expired without a tap can't be
+  confirmed by a tap weeks later (when the reader's millisecond clock wraps,
+  after 25 days up); the reader forgets it once its window and cooldown have
+  passed.
+- The Configure screen for linking Bluetooth says how to wake bands when
+  none has been heard yet.
+
 - The release signs firmware with esptool 5.7.0 (was 5.4.0), and the release
   jobs use `actions/download-artifact` 8.0.2, which fails on a corrupted
   download instead of carrying on.

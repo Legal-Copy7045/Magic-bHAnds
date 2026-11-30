@@ -85,7 +85,7 @@
   since: 0.10.22
   docs: docs/security.md#who-can-change-whos-allowed-in
   match:
-  - '^[a-z]+:(FW\-096|FW\-130|FW\-131|FW\-132|FW\-133|FW\-134|FW\-135|FW\-136|FW\-159|FW\-161|FW\-174|FW\-177) '
+  - '^[a-z]+:(FW\-096|FW\-130|FW\-131|FW\-132|FW\-133|FW\-134|FW\-135|FW\-136|FW\-159|FW\-161|FW\-174|FW\-177|FW\-238) '
   manual:
   - FW-303
 - feature: Test welcome (no tag scan, no refusal counted)

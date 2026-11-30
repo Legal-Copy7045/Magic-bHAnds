@@ -206,4 +206,4 @@
   since: 0.10.45
   docs: docs/integration.md#management-page
   match:
-  - '^[a-z]+:(PAGE\-200|PAGE\-201|PAGE\-202|PAGE\-203|PAGE\-204|PAGE\-205|PAGE\-206|PAGE\-207) '
+  - '^[a-z]+:(PAGE\-200|PAGE\-201|PAGE\-202|PAGE\-203|PAGE\-204|PAGE\-205|PAGE\-206|PAGE\-207|PAGE\-208|PAGE\-209) '

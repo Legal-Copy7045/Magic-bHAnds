@@ -143,7 +143,7 @@ summary:focus-visible{border-radius:4px}
 .pc .pr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.3fr) minmax(0,1fr) auto;grid-template-areas:"n b t a";gap:6px 16px;align-items:start;font-size:13.5px}
 .pc details.ps{margin-top:6px}.pc .psec{margin-top:10px}.pc .psec .mh small{font-weight:400}.pc details.ps>.btns{margin-top:10px}
 details.bdet{margin-top:6px}details.bdet summary small,details.ps summary small{font-weight:400;color:var(--muted)}
-.pc-n{grid-area:n;min-width:0}.pc-ha{grid-area:ha;min-width:0}.pc-b{grid-area:b;min-width:0}.pc-t{grid-area:t;min-width:0}.pc-a{grid-area:a;display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:flex-end;align-items:center;align-self:start}
+.pc-n{grid-area:n;min-width:0}.pc-ha{grid-area:ha;min-width:0}.pc-b{grid-area:b;min-width:0}.pc-t{grid-area:t;min-width:0}.pc-a{grid-area:a;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:flex-end;align-items:center;align-self:start}
 .pc.no h3{color:var(--bad)}details.lockd{margin-top:12px}details.lockd>summary{font-weight:600}@media (min-width:761px){body.ro .pc .pr{grid-template-columns:minmax(0,1.6fr) minmax(0,1.3fr) minmax(0,1fr)}}
 .pc h3{margin:0;font:700 15.5px "Bricolage Grotesque",sans-serif}.pc-l{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:2px}
 .pc-ha select{width:100%;max-width:240px}.pc .pm details.more{margin-top:6px}
@@ -222,7 +222,7 @@ table.t .tag{white-space:nowrap}table.t td.when{white-space:nowrap}table.t td.pi
   <div class="form adm" id="addp"></div><div class="msg" id="people-msg"></div></section>
 <details class="tc more lockd" id="rules-card" data-k="lockdown"><summary><span id="rules-sum">Lockdown</span></summary><div id="rules"></div><div class="msg" id="rules-msg"></div></details>
 
-<h2 class="sec" id="s-bands">Bands <small id="bands-cap"></small></h2>
+<h2 class="sec" id="s-bands">Bands <small id="bands-cap"></small> <small id="bands-key"></small></h2>
 <div class="bar" id="bands-bar">
   <label><input type="search" id="b-find" placeholder="Search bands" aria-label="Search bands by name, owner, nickname or ID" title="Name, owner, nickname or ID"></label>
   <details class="more bview" data-k="bview"><summary>Group and sort</summary><div class="bar">
@@ -270,7 +270,7 @@ table.t .tag{white-space:nowrap}table.t td.when{white-space:nowrap}table.t td.pi
 
 <h3 class="grp adm" id="s-celeb">Celebrations <small>holiday and birthday shows after a welcome</small></h3>
 <section class="tc adm"><div id="celeb"></div><div class="msg" id="celeb-msg"></div></section>
-<h3 class="grp adm" id="s-passport">Tap passport <small>taps, streaks and stamps for everyone who lives here</small></h3>
+<h2 class="sec adm" id="s-passport">Tap passport <small>taps, streaks and stamps for everyone who lives here</small></h2>
 <div class="grid adm" id="passport"></div>
 <button class="totop" id="totop" type="button" aria-label="Back to the top" title="Back to the top" hidden>↑</button>
 <footer>Read live from Home Assistant. Changes to people and bands reach the readers within a few seconds.</footer>
@@ -415,7 +415,7 @@ function statusStrip(PR){ $('status').innerHTML=PR.length?PR.map(([c,t,go])=>`<a
 function probList(PR){ const L=PR.filter(x=>x[4]); $('j-probs').hidden=!L.length;
   $('probs').innerHTML=L.length?`<ul class="pl">${L.map(([c,t,go,todo])=>`<li class="${c}"><b><a href="#${go}" data-go="${go}">${esc(t)}</a></b><span class="sub2">${todo}</span></li>`).join('')}</ul>`+msgLine('probs'):'';
   return L.length; }
-function jumpNav(n){ const L=[...(n?[['s-attn','Needs attention',n]]:[]),...(ADMIN()?[['s-taps','Recent taps']]:[]),['s-people','People'],['s-bands','Bands'],['s-readers','Readers'],['s-bridges','Bridges'],['s-shows','Shows'],...(ADMIN()?[['s-passport','Passport']]:[])];
+function jumpNav(n){ const L=[...(n?[['s-attn','Needs attention',n]]:[]),...(ADMIN()?[['s-taps','Recent taps']]:[]),['s-people','People'],['s-bands','Bands'],['s-readers','Readers'],['s-bridges','Bridges'],['s-shows','Shows'],...(ADMIN()?[['s-passport','Tap passport']]:[])];
   const html=L.map(([id,l,k])=>`<a class="${k?'w':''}${id===JCUR?' cur':''}" href="#${id}" data-go="${id}"${id===JCUR?' aria-current="location"':''}>${esc(l)}${k?` <b>${k}</b>`:''}</a>`).join('')
     +`<button type="button" class="jm" aria-label="Every section" aria-expanded="${JOPEN}" title="Every section">☰</button>`;
   if($('jump').innerHTML!==html) $('jump').innerHTML=html; }
@@ -538,6 +538,7 @@ function bandCards(I,B,P){ BLAST=[I,B,P];
   const sortBy=!ADMIN()&&!BV.chosen?'battery':BV.sort, so=$('b-sort'); if(so&&so.value!==sortBy) so.value=sortBy;
   shown.sort((x,y)=>(SORTS[sortBy]||SORTS.person)(x,y)||x.b.name.localeCompare(y.b.name));
   $('bands-cap').textContent=B.length?(q?`${shown.length} of ${B.length}`:`${B.length}`)+(B.length===1?' band':' bands'):'';
+  $('bands-key').textContent=all.some(x=>x.b.s.tap&&A(x.b.s.tap).allowed===false)||all.some(x=>x.f.bat!=null&&x.f.bat<=LOW_BAT)?'· red edge: not allowed in, amber: battery low':'';
   const g=GROUPS[BV.group]||GROUPS.none, groups=new Map(); shown.forEach(x=>{ const k=g(x.b,x.f); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(x.b); });
   const ord=GORDER[BV.group], keys=[...groups.keys()].sort((x,y)=>ord?ord.indexOf(x)-ord.indexOf(y):(LAST.test(x)-LAST.test(y))||x.localeCompare(y));
   $('bands').innerHTML=!B.length?'<p class="muted">No MagicBands yet.</p>':!shown.length?'<p class="muted">No band matches.</p>'
@@ -564,7 +565,7 @@ function bandCard(b,P,nfcOnly){ { const s=b.s, nearOn=s.near&&S(s.near).state===
       ${b.nfc||b.btid?`<details class="more adm" data-k="${esc(b.d.id)}"><summary>Manage</summary>
         ${!b.nfc&&b.btid?`<div class="form"><select data-bl-to="${key}" aria-label="Link ${esc(b.name)} to a band or person">${linkOptions(nfcOnly||[],P,(nfcOnly||[]).find(x=>b.person&&x.person===b.person)||null)}</select><button class="btn sm pri" data-bl-go="${key}" data-bt="${esc(b.btid)}"${BUSY[key]?' disabled':''}>Link Bluetooth</button></div>
         <div class="btns"><button class="btn sm ${ARM['fb'+key]?'arm':''}" data-forget="${key}" data-bt="${esc(b.btid)}" title="Asks for a second tap">${ARM['fb'+key]?'Tap again to forget':'Forget this Bluetooth band'}</button></div>`:''}
-        ${b.nfc?`<div class="form"><label for="own-${key}">Owner</label><select id="own-${key}" data-own="${key}"><option value="">nobody</option>${personOptions(P,b.person)}</select><input type="text" data-lab="${key}" value="${esc(b.label||'')}" placeholder="Nickname" aria-label="Nickname for ${esc(b.name)}"></div>`:''}
+        ${b.nfc?`<div class="form"><label for="own-${key}">Owner</label><select id="own-${key}" data-own="${key}"><option value="">nobody</option>${personOptions(P,b.person)}${b.person&&!P.some(p=>p.name===b.person)?`<option value="${esc(b.person)}" selected>${esc(b.person)}</option>`:''}</select><input type="text" data-lab="${key}" value="${esc(b.label||'')}" placeholder="Nickname" aria-label="Nickname for ${esc(b.name)}"></div>`:''}
         ${typeSel&&typeKnown?`<div class="form"><span class="sub2">Type</span>${typeSel}</div>`:''}
         ${b.nfc?accessForm(key,b.nfc,listBand(b.nfc),pass?lp:null):''}
         ${b.nfc?`<div class="btns"><button class="btn sm pri" data-own-go="${key}" data-band="${esc(b.nfc)}" data-base="${esc(JSON.stringify({o:b.person||'',l:b.label||'',a:accessBase(listBand(b.nfc))}))}">Save</button><button class="btn sm ${ARM['ac'+key]?'arm':''}" data-acc-clear="${key}" data-band="${esc(b.nfc)}" title="Clears the hours, days and end date">${ARM['ac'+key]?'Tap again: allowed at any time':'Always allowed'}</button></div>`:''}
@@ -620,7 +621,7 @@ function sendBar(){ const B=[['Green + buzz','green',{effect:'color',color:'gree
 
 function peopleTable(I,P){ const HP=haPeople(), RDS=H().devices().filter(d=>READER_MODEL.test(d.model||''));
   if(ENROL_ON&&!RDS.some(d=>d.id===ENROL_ON)) ENROL_ON='';
-  const enrolOn=RDS.length?`<p class="sub2" style="margin:0 0 8px"><label>Enrol bands tapped on <select data-enrol-on>${RDS.length>1?`<option value=""${ENROL_ON?'':' selected'}>any reader</option>`:''}${RDS.map(d=>`<option value="${esc(d.id)}"${d.id===ENROL_ON||(!ENROL_ON&&RDS.length===1)?' selected':''}>${esc(dname(d))}</option>`).join('')}</select></label> — only bands nobody owns; the tap that enrols a band doesn't open anything.</p>`:'';
+  const enrolOn=RDS.length?`<p class="sub2 adm" style="margin:0 0 8px"><label>Enrol bands tapped on <select data-enrol-on>${RDS.length>1?`<option value=""${ENROL_ON?'':' selected'}>any reader</option>`:''}${RDS.map(d=>`<option value="${esc(d.id)}"${d.id===ENROL_ON||(!ENROL_ON&&RDS.length===1)?' selected':''}>${esc(dname(d))}</option>`).join('')}</select></label> — only bands nobody owns; the tap that enrols a band doesn't open anything.</p>`:'';
   // one short row per person (name and access, bands, last tap); everything to change is in one Settings fold
   // (administrators only: a household member can't change people)
   $('people').innerHTML=P.length?enrolOn+`<div class="plist">${P.map((p,i)=>{ const key='p'+i, L=listPerson(p.name)||{}, n=esc(p.name);
@@ -629,7 +630,7 @@ function peopleTable(I,P){ const HP=haPeople(), RDS=H().devices().filter(d=>READ
       <div class="pc-t"><span class="pc-l">Last tap</span>${esc(rel(p.last))}${p.last_reader&&!/unknown/.test(p.last)?' <span class="sub2">'+esc(p.last_reader)+'</span>':''}</div>
       <div class="pc-a adm">${swBtn(p.allowed,'Allowed: '+p.name,`data-allow="${n}"`,'','al-'+key)}<span class="sub2">Allowed</span>${swBtn(!!L.lockdown_exempt,'Gets in during lockdown: '+p.name,`data-lx="${n}"`,'','lx-'+key)}<span class="sub2" title="Gets in during lockdown">🛡️ Lockdown</span></div>
       </div>
-      <details class="more adm ps" data-k="ps-${n}"><summary>More <small>${L.guest?'guest pass, ':'guest, '}welcome, birthday</small></summary>
+      <details class="more adm ps" data-k="ps-${n}"><summary>More <small>guest pass, welcome, birthday</small></summary>
         <div class="set access pmset"><label class="lab" for="ha-${key}">Home Assistant person</label><span><select id="ha-${key}" data-ha="${key}" data-p="${n}" aria-label="Home Assistant person for ${n}"><option value="">–</option>${HP.map(([e,hn])=>`<option value="${esc(e)}"${e===p.ha?' selected':''}>${esc(hn)}</option>`).join('')}</select></span></div>
         ${personAccess(p,L,I,key)}${personWelcome(p.name,L,key)}
         <div class="btns"><button class="btn sm" data-enrol="${n}" title="The next bands tapped that nobody owns become theirs">Enrol bands</button><button class="btn sm ${ARM['rp'+key]?'arm':''}" data-rmp="${key}" data-p="${n}" title="Asks for a second tap">${ARM['rp'+key]?'Tap again to remove '+n:'Remove'}</button></div>
@@ -665,7 +666,10 @@ function peopleTable(I,P){ const HP=haPeople(), RDS=H().devices().filter(d=>READ
     pm(n,{guest:!on},on?'No longer a guest (the pass is gone).':'Now a guest: set their pass below.'); });
   document.querySelectorAll('[data-gp]').forEach(x=>x.onchange=()=>{ const k=x.dataset.gp; let v=x.value;
     if(k==='starts'||k==='ends') v=v?new Date(v).toISOString():null; else if(k==='uses') v=v===''?null:Math.max(0,parseInt(v,10)||0); else v=v||null;
-    act(mb('set_guest_pass',{person:x.dataset.p,[k]:v}),'gp',$('people-msg'),'Guest pass saved. The readers follow within a minute.').then(load); });
+    // the daily hours go together, so swapping them (07:00–19:00 to 19:00–07:00) never passes through "07:00 to 07:00"
+    const data={person:x.dataset.p,[k]:v};
+    if(k==='from'||k==='until'){ const o=k==='from'?'until':'from', y=document.querySelector(`[data-gp="${o}"][data-p="${CSS.escape(x.dataset.p)}"]`); if(y) data[o]=y.value||null; }
+    act(mb('set_guest_pass',data),'gp',$('people-msg'),'Guest pass saved. The readers follow within a minute.').then(load); });
   document.querySelectorAll('[data-gday]').forEach(x=>x.onchange=()=>{ const n=x.dataset.gday, days=[...document.querySelectorAll(`[data-gday="${CSS.escape(n)}"]`)].filter(c=>c.checked).map(c=>c.value);
     act(mb('set_guest_pass',{person:n,days:days.length?days:null}),'gp',$('people-msg'),'Guest pass saved.').then(load); });
   // quick passes: start now (or at midnight for a later day), end at the end of the last day

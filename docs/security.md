@@ -462,6 +462,11 @@ wrong or its limits no longer hold.
   image came from this workflow on `main`, not that the toolchain was clean;
   the build is only as trustworthy as PyPI, PlatformIO and GitHub's runners;
   ESPHome is pinned to one version (`ESPHOME_VERSION`), updated deliberately.
+  Signed images are also built incrementally on top of `main`'s cached build
+  directory (the `fwbuild-*` caches, saved only from `main`), so something a
+  bad build left there can outlive the commit that caused it: after a
+  suspected compromise, delete the `fwbuild-*` caches (Actions → Caches)
+  before the next release.
 - **Someone with Home Assistant access can block or race the first pairing
   of a new reader.** Any Home Assistant user can call an unpaired reader's
   own `pair` action, and whoever asks first holds its pairing for that wait,
