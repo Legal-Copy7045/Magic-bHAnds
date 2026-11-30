@@ -403,6 +403,7 @@ async def test_removing_a_person_in_configure_also_removes_sound_and_passport(
     morgan, path = await _morgan_with_everything(hass, reader_device)
     entry = hass.config_entries.async_entries(DOMAIN)[0]
     result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "people_and_bands"})
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "remove_person"})
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"person": morgan})
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -674,6 +675,8 @@ async def test_reader_key_and_names_stay_out_of_list_and_diagnostics(
 async def _options(hass: HomeAssistant, step: str, data: dict | None = None):
     entry = hass.config_entries.async_entries(DOMAIN)[0]
     result = await hass.config_entries.options.async_init(entry.entry_id)
+    if step != "settings" and "people_and_bands" in result.get("menu_options", []):
+        result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "people_and_bands"})
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": step})
     if data is not None:
         result = await hass.config_entries.options.async_configure(result["flow_id"], data)
@@ -707,6 +710,7 @@ async def test_configure_people_and_bands(hass: HomeAssistant, setup_integration
     # Edit: Allowed in off blocks all their bands.
     entry = hass.config_entries.async_entries(DOMAIN)[0]
     flow = await hass.config_entries.options.async_init(entry.entry_id)
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": "people_and_bands"})
     flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": "edit_person"})
     flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"person": jordan.id})
     flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"name": "Jordan", "allowed": False})

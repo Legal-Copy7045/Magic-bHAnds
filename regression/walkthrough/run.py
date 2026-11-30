@@ -144,14 +144,18 @@ def ha_checks(flows: dict | None, live: list[dict] | None) -> list[dict]:
                      (5, "Every form and menu screen has a title")):
             add(n, c, None, none)
     else:
-        opened = {s.get("opened_from"): s for s in screens if s.get("opened_from") and "→" not in s["opened_from"]}
-        mism = []
-        for m in (menu or {}).get("menu", []):
-            s = opened.get(m["option"])
-            if s and s.get("title") and s["title"].strip().lower() != (m.get("label") or "").strip().lower():
-                mism.append(f"\"{m.get('label')}\" opens \"{s['title']}\"")
+        opened = {s.get("opened_from"): s for s in screens if s.get("opened_from")}
+        # the top menu and every submenu it leads to (each submenu is the screen opened by its path)
+        menus = [("", menu or {})] + [(k, v) for k, v in opened.items() if v.get("menu")]
+        mism, n_entries = [], 0
+        for path, mscreen in menus:
+            for m in mscreen.get("menu", []):
+                n_entries += 1
+                s = opened.get(f"{path} → {m['option']}" if path else m["option"])
+                if s and s.get("title") and s["title"].strip().lower() != (m.get("label") or "").strip().lower():
+                    mism.append(f"\"{m.get('label')}\" opens \"{s['title']}\"")
         add(1, "Configure: every menu label matches the title of the screen it opens", not mism,
-            "; ".join(mism) or f"{len((menu or {}).get('menu', []))} entries")
+            "; ".join(mism) or f"{n_entries} entries in {len(menus)} menus")
         unlabelled = [f"{s['flow']}/{s['step_id']}: {f['name']}" for s in screens for f in s.get("fields", [])
                       if not f.get("label")]
         add(2, "Every field on every screen has a label in strings.json", not unlabelled, "; ".join(unlabelled))

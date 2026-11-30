@@ -792,3 +792,25 @@ async def test_a_reader_that_doesnt_reply_gets_the_repair_only_after_three_tries
     errors["lakeview"] = HomeAssistantError("Too many bands")  # an answer refusing the list: shown at once
     await hass.services.async_call(DOMAIN, "sync", {}, blocking=True, return_response=True)
     assert repair()
+
+
+def test_band_ids_reach_the_log_only_shortened() -> None:
+    """Full NFC band IDs never go in Home Assistant's log (enough to copy a band); log_uid keeps the last 5."""
+    import ast
+    from pathlib import Path
+
+    from custom_components.magicband.registry import log_uid
+
+    assert log_uid("04AABBCCDDEE80") == "…EE-80" and log_uid(None) == "?"
+    risky = {"uid", "band", "display", "key", "tag_id", "nfc_uid", "band_uid"}
+    bad = []
+    for path in Path("custom_components/magicband").glob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text())):
+            if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                    and isinstance(node.func.value, ast.Name) and node.func.value.id == "_LOGGER"
+                    and node.func.attr in ("info", "warning", "error", "exception")):
+                for arg in node.args[1:]:
+                    leaf = arg.attr if isinstance(arg, ast.Attribute) else arg.id if isinstance(arg, ast.Name) else None
+                    if leaf in risky:
+                        bad.append(f"{path.name}:{node.lineno} logs {leaf}")
+    assert not bad, bad

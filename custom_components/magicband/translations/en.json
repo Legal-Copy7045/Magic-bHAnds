@@ -22,7 +22,8 @@
           "remove_band": "Remove a band",
           "link_bluetooth": "Link a band's Bluetooth",
           "remove_person": "Remove a person",
-          "settings": "Settings"
+          "settings": "Settings",
+          "people_and_bands": "People and bands"
         }
       },
       "assign_band": {
@@ -31,14 +32,14 @@
         "data": {
           "band": "Band",
           "person": "Belongs to",
-          "label": "Label (optional)"
+          "label": "Nickname (optional)"
         },
         "data_description": {
           "label": "For example 'blue MagicBand+'. Useful when someone has several bands."
         }
       },
       "new_person": {
-        "title": "New person",
+        "title": "Add a person",
         "description": "People don't need to be Home Assistant users. Link one only if you want automations to know which HA person tapped in.",
         "data": {
           "name": "Name",
@@ -96,6 +97,18 @@
           "show_in_sidebar": "The management page: bands, people, readers and bridges. Turn it off if you show the page somewhere else, such as in your own set of dashboards.",
           "battery_reminder_level": "When a MagicBand+ battery drops to this level, it shows in Repairs and the magicband_battery_low event fires (the \"Charge me\" blueprint turns that into a phone notification). 0 turns reminders off.",
           "snapshot_days": "Pictures from readers' cameras (if you've linked one) are deleted after this many days."
+        }
+      },
+      "people_and_bands": {
+        "title": "People and bands",
+        "description": "These are also on the MagicbHAnds page in the sidebar, with more detail: who tapped where, batteries and signal.",
+        "menu_options": {
+          "assign_band": "Add or assign a band",
+          "add_person": "Add a person",
+          "edit_person": "Edit a person",
+          "link_bluetooth": "Link a band's Bluetooth",
+          "remove_band": "Remove a band",
+          "remove_person": "Remove a person"
         }
       }
     },
@@ -260,8 +273,8 @@
           "description": "Name or ID of the person."
         },
         "label": {
-          "name": "Label",
-          "description": "Optional label, e.g. 'blue band'."
+          "name": "Nickname",
+          "description": "Optional nickname, e.g. 'blue band'."
         }
       }
     },

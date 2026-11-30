@@ -483,6 +483,10 @@ def power_test_check(text: str) -> dict:
             bad.append("power_test isn't mode: single")
         if "id(power_test_level) = 0;" not in body:
             bad.append("the test doesn't clear its step at the end")
+        if "!id(power_test_disturbed)" not in body or "if (id(power_test_disturbed))" not in body:
+            bad.append("the test doesn't stop, keeping the budget, when something else drives the ring (BUG-001)")
+    if "power_test_load_shown" not in text.split("- id: ring_cap_update", 1)[-1][:1500]:
+        bad.append("ring_cap_update doesn't notice the ring being taken over during a test step")
     boot = text.split("on_boot:", 1)[1].split("\nesp32:", 1)[0] if "on_boot:" in text else ""
     handled, ready = boot.find("magicband::power_budget_after_reset"), boot.find("id: ring_ready, value: \"true\"")
     if not (0 <= handled < ready):
@@ -508,7 +512,8 @@ def power_test_check(text: str) -> dict:
     return r("FW-234", "Full-power test", "Reader: each full-power test step is written to flash before the LEDs go up, the test "
              "clears it at the end, boot keeps the step below an interrupted one before the ring starts; the ring is capped "
              "for the colour shown (power_cap_for within Ring power budget), on every light change, keeping the bigger of the "
-             "old and new colour through the fade; every show effect writes red, green and blue only", not bad, "; ".join(bad) or "in order")
+             "old and new colour through the fade; every show effect writes red, green and blue only; a step the ring was taken "
+             "over in stops the test without raising the budget", not bad, "; ".join(bad) or "in order")
 
 
 def reader_checks(c: dict) -> list[dict]:

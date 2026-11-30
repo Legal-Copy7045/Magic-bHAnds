@@ -5,6 +5,7 @@ No real names, hosts or device IDs: this file is public.
 
 | Date (UTC) | Commit | Version | Audit | Pass | Fail | Skip | Manual due | Failing IDs | Findings | Report |
 |---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-30 13:03 | `f403beb` | 0.10.44 | full (full check) | 869 | 13 | 268 | 45 | LIVE-002, LIVE-020, LIVE-025, LIVE-010, LIVE-015, LIVE-030, LIVE-035, LIVE-100, LIVE-101, LIVE-103, LIVE-104, LIVE-106 +1 | 1 medium, 4 low | [regression](https://claude.ai/artifact/XZLBtezEhawCL1am8XatZY) · [walkthrough](https://claude.ai/artifact/4UFtK49U9eZtgHoe8FkWGb) |
 | 2026-11-30 12:17 | `3c3443f` | 0.10.43 | full (full check) | 1130 | 1 | 5 | 45 | LIVE-006 | 1 medium, 7 low, 1 info | [regression](https://claude.ai/artifact/XZLBtezEhawCL1am8XatZY) · [walkthrough](https://claude.ai/artifact/4UFtK49U9eZtgHoe8FkWGb) |
 | 2026-11-26 00:00 | 690a610 | 0.10.37 | full check (review: full) | 704 | 1 | 3 | 19 | QUAL-006 | BUG-031..037, SEC-024..029, ATK-001..004 | https://claude.ai/artifact/XZLBtezEhawCL1am8XatZY |
 

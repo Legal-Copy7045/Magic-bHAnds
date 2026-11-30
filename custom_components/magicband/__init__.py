@@ -475,7 +475,10 @@ def _handle_scan(hass: HomeAssistant, data: MagicBandData, tag_id: str, device_i
         before = snapshots.recording_id(hass, camera)
 
         async def _snapshot() -> None:
-            if snap := await snapshots.async_capture(hass, camera, before):
+            snap = await snapshots.async_capture(hass, camera, before)
+            # A Ring picture can take minutes: if MagicbHAnds was reloaded meanwhile, this tap's history belongs
+            # to the old instance, and saving it would overwrite the taps recorded since the reload.
+            if snap and any(getattr(e, "runtime_data", None) is data for e in hass.config_entries.async_entries(DOMAIN)):
                 entry["snapshot"] = snap
                 data.history.changed()
                 async_dispatcher_send(hass, SIGNAL_UPDATED)
@@ -491,8 +494,9 @@ def _handle_scan(hass: HomeAssistant, data: MagicBandData, tag_id: str, device_i
             (
                 f"{'A new' if is_new else 'An unassigned'} band **{band.display}** was tapped on "
                 f"**{reader or 'a reader'}**.\n\n"
-                "To let it in, open **Settings → Devices & services → MagicbHAnds → Configure → "
-                "Add or assign a band**, then pick this band and who it belongs to."
+                "To let it in, open the **MagicbHAnds** page in the sidebar and use **Assign owner** under "
+                "Needs attention (or **Settings → Devices & services → MagicbHAnds → Configure → People and "
+                "bands → Add or assign a band**)."
             ),
             title="MagicbHAnds: unknown band",
             notification_id=f"{DOMAIN}_unknown_{band.uid}",

@@ -19,6 +19,9 @@ NEW_PERSON = "__new__"
 UNASSIGN = "__none__"
 
 
+PEOPLE_STEPS = ["assign_band", "add_person", "edit_person", "link_bluetooth", "remove_band", "remove_person"]
+
+
 class MagicBandConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
@@ -61,11 +64,20 @@ class MagicBandOptionsFlow(OptionsFlow):
     # ------------------------------------------------------------------ menu
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        # With the MagicbHAnds page in the sidebar, people and bands are managed there (with more detail), so Configure
+        # leads with Settings and keeps the people and band steps one level down; without the page they stay on top.
+        if self.config_entry.options.get("show_in_sidebar", True):
+            return self.async_show_menu(
+                step_id="init", menu_options=["settings", "people_and_bands"],
+                description_placeholders={"summary": self._summary()},
+            )
         return self.async_show_menu(
-            step_id="init",
-            menu_options=["assign_band", "add_person", "edit_person", "link_bluetooth", "remove_band", "remove_person", "settings"],
+            step_id="init", menu_options=[*PEOPLE_STEPS, "settings"],
             description_placeholders={"summary": self._summary()},
         )
+
+    async def async_step_people_and_bands(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return self.async_show_menu(step_id="people_and_bands", menu_options=PEOPLE_STEPS)
 
     def _summary(self) -> str:
         reg = self._registry

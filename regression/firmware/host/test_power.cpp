@@ -13,6 +13,7 @@ struct FakeValues {
   bool on = true;
   float r = 1, g = 1, b = 1, w = 0, state = 1, bright = 1;
   bool is_on() const { return on; }
+  float get_brightness() const { return bright; }
   void set_state(float s) { state = s; }
   void set_brightness(float v) { bright = v; }
   void as_rgbw(float *o_r, float *o_g, float *o_b, float *o_w) const {
@@ -128,6 +129,34 @@ int main() {
     if (!near(magicband::power_cap_for(35, 24, 0), 1) || !near(magicband::power_cap_for(0, 24, 3), 1)) why += "0 elements/LEDs not 1; ";
     if (!near(magicband::power_cap_for(35, 24, 99), 18.0f / 35)) why += "elements over 4 not clamped; ";
     result("FW-236", why.empty(), why.empty() ? "shows = red+green+blue on (3, also on RGBW: they never light white), one-colour effects by their colour, off = 0, NaN = worst, out-of-range clamped" : why);
+  }
+  // FW-237: the test's load counts as shown only for full white at full brightness with no effect
+  {
+    std::string why;
+    auto white = [](bool rgbw) {
+      FakeLight l;
+      l.remote_values.r = l.remote_values.g = l.remote_values.b = 1;
+      l.remote_values.w = rgbw ? 1 : 0;
+      return l;
+    };
+    for (bool rgbw : {false, true}) {
+      FakeLight l = white(rgbw);
+      if (!magicband::power_test_load_shown(l, rgbw)) why += fmt("%s full white not shown; ", rgbw ? "RGBW" : "RGB");
+      l.remote_values.bright = 0.3f;
+      if (magicband::power_test_load_shown(l, rgbw)) why += "dimmed counts; ";
+      l = white(rgbw);
+      l.effect = "Welcome";
+      if (magicband::power_test_load_shown(l, rgbw)) why += "an effect counts; ";
+      l = white(rgbw);
+      l.remote_values.g = 0, l.remote_values.b = 0;  // a red welcome
+      if (magicband::power_test_load_shown(l, rgbw)) why += "red counts; ";
+      l = white(rgbw);
+      l.remote_values.on = false;
+      if (magicband::power_test_load_shown(l, rgbw)) why += "off counts; ";
+    }
+    FakeLight w = white(false);
+    if (magicband::power_test_load_shown(w, true)) why += "RGB white counts as an RGBW ring's full load; ";
+    result("FW-237", why.empty(), why.empty() ? "full white at full brightness, no effect (all four on RGBW); dimmed, an effect, a colour or off stop the test" : why);
   }
   return 0;
 }

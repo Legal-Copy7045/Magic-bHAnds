@@ -51,7 +51,7 @@ from .const import DEFAULT_BATTERY_LEVEL, DOMAIN, EVENT_BEACON, SIGNAL_BEACON, S
 EVENT_BATTERY_LOW = "magicband_battery_low"
 # A band counts as charged again this far above the reminder level (levels come in steps).
 BATTERY_RECOVER_MARGIN = 10
-from .registry import MagicBandRegistry, normalize_uid
+from .registry import MagicBandRegistry, log_uid, normalize_uid
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -648,7 +648,7 @@ class BeaconTracker:
 
         window.cancel = async_call_later(self.hass, PAIRING_WINDOW.total_seconds(), _done)
         self._windows[key] = window
-        _LOGGER.debug("Watching for the Bluetooth beacon of band %s", key)
+        _LOGGER.debug("Watching for the Bluetooth beacon of band %s", log_uid(key))
         return True
 
     def band_type(self, uid: str) -> str:
@@ -679,18 +679,19 @@ class BeaconTracker:
                     f"After **{display}** was tapped, only **{self.display_name(chosen)}** was heard over "
                     f"Bluetooth. It belongs to {owner.name if owner else 'someone'}, so linking it would "
                     "let this NFC band in as theirs. It wasn't linked automatically.\n\n"
-                    "If it is the same band, link it by hand: **Settings → Devices & services → MagicbHAnds → "
-                    "Configure → Link a band's Bluetooth**."
+                    "If it is the same band, link it by hand: **Connect Bluetooth** on the MagicbHAnds page, or "
+                    "**Settings → Devices & services → MagicbHAnds → Configure → People and bands → Link a band's "
+                    "Bluetooth**."
                 ),
                 title="MagicbHAnds: confirm this band",
                 notification_id=f"{DOMAIN}_pair_{key}",
             )
-            _LOGGER.warning("Not linking band %s to %s's Bluetooth band %s automatically", display,
-                            owner.name if owner else "someone", chosen.short)
+            _LOGGER.warning("Not linking band %s to another person's Bluetooth band %s automatically", log_uid(key),
+                            chosen.short)
             return
         if chosen is not None:
             self.link(chosen, nfc_uid=key)
-            _LOGGER.info("Linked band %s to Bluetooth band %s", display, chosen.short)
+            _LOGGER.info("Linked band %s to Bluetooth band %s", log_uid(key), chosen.short)
             persistent_notification.async_create(
                 self.hass,
                 (
@@ -703,7 +704,7 @@ class BeaconTracker:
             )
             return
         if not window.candidates:
-            _LOGGER.info("No unlinked Bluetooth band heard within %s of tapping %s", PAIRING_WINDOW, display)
+            _LOGGER.info("No unlinked Bluetooth band heard within %s of tapping %s", PAIRING_WINDOW, log_uid(key))
             return
         names = ", ".join(self.display_name(self.bands[i]) for i in window.candidates if i in self.bands)
         persistent_notification.async_create(
@@ -712,7 +713,8 @@ class BeaconTracker:
                 f"After **{display}** was tapped, more than one unlinked MagicBand+ was heard over "
                 f"Bluetooth ({names}), so it couldn't tell which is this band.\n\n"
                 "Tap it again with the other bands out of range (or in a metal tin), or link it by hand: "
-                "**Settings → Devices & services → MagicbHAnds → Configure → Link a band's Bluetooth**."
+                "**Connect Bluetooth** on the MagicbHAnds page, or **Settings → Devices & services → MagicbHAnds → "
+                "Configure → People and bands → Link a band's Bluetooth**."
             ),
             title="MagicbHAnds: which Bluetooth band?",
             notification_id=f"{DOMAIN}_pair_{key}",

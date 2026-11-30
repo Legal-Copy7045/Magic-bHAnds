@@ -952,6 +952,37 @@ async def test_a_tap_passes_the_cameras_recording_at_the_tap(
     assert seen == [7]
 
 
+async def test_a_picture_that_arrives_after_a_reload_doesnt_overwrite_the_new_history(
+    hass: HomeAssistant, setup_integration, reader_device, monkeypatch
+) -> None:
+    from custom_components.magicband import snapshots
+
+    release = asyncio.Event()
+
+    async def slow_capture(hass_, camera, before=None):
+        await release.wait()  # Ring finishing its recording minutes later
+        return "20261130/" + "c" * 32
+
+    monkeypatch.setattr(snapshots, "async_capture", slow_capture)
+    await _person_with_band(hass)
+    await hass.services.async_call(
+        DOMAIN, "set_reader_camera", {"device_id": reader_device.id, "camera": "camera.front_door_live_view"}, blocking=True
+    )
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    old = entry.runtime_data
+    saved: list[int] = []
+    monkeypatch.setattr(old.history, "changed", lambda: saved.append(1))
+    _tap(hass, TAG, reader_device.id)
+    await hass.async_block_till_done(wait_background_tasks=False)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=False)
+    release.set()
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert saved == []  # the old instance saved nothing over the reloaded history
+    taps = (await hass.services.async_call(DOMAIN, "history", {}, blocking=True, return_response=True))["taps"]
+    assert all(t.get("snapshot") is None for t in taps)
+
+
 def test_snapshot_ids_cant_escape_the_folder(hass: HomeAssistant) -> None:
     from custom_components.magicband import snapshots
 
@@ -1009,3 +1040,16 @@ async def test_a_reader_that_reconnects_gets_the_list_at_once(
     hass.states.async_set(paired, "off", {"x": 1})  # an ordinary update isn't a reconnect
     await hass.async_block_till_done()
     assert asked.await_count == 1
+
+
+async def test_an_access_window_that_starts_when_it_ends_is_refused(hass: HomeAssistant, setup_integration) -> None:
+    """07:00 to 07:00 would leave no time to get in (it isn't "any time"), so the services refuse it."""
+    from homeassistant.exceptions import HomeAssistantError
+
+    await _person_with_band(hass)
+    with pytest.raises((HomeAssistantError, ValueError), match="no time to get in"):
+        await hass.services.async_call(DOMAIN, "set_band_access", {"band": TAG, "from": "07:00", "until": "07:00"},
+                                       blocking=True)
+    await hass.services.async_call(DOMAIN, "set_band_access", {"band": TAG, "from": "07:00", "until": "19:00"}, blocking=True)
+    with pytest.raises((HomeAssistantError, ValueError), match="no time to get in"):
+        await hass.services.async_call(DOMAIN, "set_band_access", {"band": TAG, "until": "07:00"}, blocking=True)

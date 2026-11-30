@@ -329,7 +329,8 @@ jobs:
 
   deploy:
     if: needs.changes.outputs.release == 'true' && github.ref == 'refs/heads/main'
-    needs: [changes, sign]
+    # Waits for the private-terms check too: the update site is what devices install from.
+    needs: [changes, sign, privacy-denylist]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

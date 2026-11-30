@@ -49,8 +49,9 @@ bridge needs no extra hardware.
 Then:
 - **Bridge:** call `magicband.send` from any automation, or use the
   *MagicBand+ notification* blueprint the integration installs.
-- **Reader:** tap a band, then add it under **MagicbHAnds → Configure → Add or
-  assign a band** and give it to a person.
+- **Reader:** tap a band, then give it to a person with **Assign owner** on
+  the MagicbHAnds page (or **Configure → People and bands → Add or assign a
+  band**).
 
 ## Features
 

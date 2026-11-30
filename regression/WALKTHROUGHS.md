@@ -2,6 +2,7 @@
 
 | Date (UTC) | Commit | Version | Roles | Pages | UX checks failing | Findings | Report |
 |---|---|---|---|---|---|---|---|
+| 2026-11-30 13:03 | `f403beb` | 0.10.44 | 3 | 45 | 0 | 27 | [walkthrough](https://claude.ai/artifact/4UFtK49U9eZtgHoe8FkWGb) · [regression](https://claude.ai/artifact/XZLBtezEhawCL1am8XatZY) |
 | 2026-11-30 12:17 | `3c3443f` | 0.10.43 | 3 | 44 | 1 | 25 | [walkthrough](https://claude.ai/artifact/4UFtK49U9eZtgHoe8FkWGb) · [regression](https://claude.ai/artifact/XZLBtezEhawCL1am8XatZY) |
 
 One entry per `/walkthrough` (or `/full-check`) run, newest first: date, totals, failing check IDs, findings by

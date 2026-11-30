@@ -55,6 +55,12 @@ def display_uid(uid: str) -> str:
     return "-".join(uid[i : i + 2] for i in range(0, len(uid), 2))
 
 
+def log_uid(uid: str | None) -> str:
+    """A band ID shortened for Home Assistant's log (the last 5 characters, as in diagnostics): enough to tell bands
+    apart, not enough to copy one. Full band IDs never go in the log."""
+    return f"…{display_uid(uid)[-5:]}" if uid else "?"
+
+
 BAND_TYPES = ("auto", "plus", "classic")
 
 
@@ -136,6 +142,16 @@ class Band:
             if ends is None or now >= dt_util.as_local(ends):
                 return False
         return _in_window(now, self.access_from, self.access_until, self.access_days)
+
+
+def _check_window(current_from: str | None, current_until: str | None, new_from, new_until) -> None:
+    """Refuse a daily window whose start equals its end: it would leave no time to get in (07:00 to 07:00 isn't
+    "any time"; leaving both empty is)."""
+    f = current_from if new_from == "keep" else (new_from.strftime("%H:%M") if new_from else None)
+    u = current_until if new_until == "keep" else (new_until.strftime("%H:%M") if new_until else None)
+    if f and u and f == u:
+        raise ValueError(f"The start and end are both {f}, which leaves no time to get in. "
+                         "Leave both empty for any time of day.")
 
 
 def _in_window(now: datetime, access_from: str | None, access_until: str | None, days: list[str] | None) -> bool:
@@ -244,7 +260,7 @@ class MagicBandRegistry:
                 _LOGGER.warning("Skipping a damaged band in the MagicbHAnds store: %s", err)
                 continue
             if parse_uid(band.uid) is None:
-                _LOGGER.warning("Band %r isn't a valid NFC ID; it's kept but never allowed in", band.uid)
+                _LOGGER.warning("Band %s isn't a valid NFC ID; it's kept but never allowed in", log_uid(band.uid))
             bands[band.uid] = band
         released = {d for d in raw.get("released_readers", []) or [] if isinstance(d, str)}
         cameras = {
@@ -594,6 +610,7 @@ class MagicBandRegistry:
         band = self._data.bands.get(normalize_uid(uid))
         if band is None:
             raise ValueError("Unknown band")
+        _check_window(band.access_from, band.access_until, access_from, access_until)
         if expires != "keep":
             band.expires = dt_util.as_utc(expires).isoformat() if expires else None
         if access_from != "keep":
@@ -622,6 +639,7 @@ class MagicBandRegistry:
         person = self._data.people.get(person_id)
         if person is None:
             raise ValueError("Unknown person")
+        _check_window(person.access_from, person.access_until, access_from, access_until)
         if valid_from != "keep":
             person.valid_from = dt_util.as_utc(valid_from).isoformat() if valid_from else None
         if valid_until != "keep":

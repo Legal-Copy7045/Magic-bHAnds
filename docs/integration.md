@@ -47,8 +47,9 @@ welcome colours and for the reader to confirm it applied the allowed list
 
 1. **Tap the band** on any reader. It's denied, and a notification says an
    unknown band was tapped.
-2. Open **Settings → Devices & services → MagicbHAnds → Configure → Add or
-   assign a band.**
+2. Assign it on the MagicbHAnds page (**Needs attention → Assign owner**), or
+   open **Settings → Devices & services → MagicbHAnds → Configure → People and
+   bands → Add or assign a band.**
 3. Choose the band (the latest unknown one is preselected), choose who it
    belongs to, or **➕ New person…**, and optionally label it ("blue band").
 4. For a new person, enter their name. Optionally link a **Home Assistant
@@ -106,7 +107,10 @@ ones without an owner or nickname are dropped (tap one again to bring it
 back). Only real NFC IDs (4, 7 or 10 bytes) are recorded, so the reader's
 **Test welcome** never shows up as a band.
 
-The **Configure** menu also has **Add a person**, **Edit a person** (rename,
+While the MagicbHAnds page is in the sidebar, **Configure** leads with
+**Settings**, and the people and band steps sit one level down under **People
+and bands** (the page does all of them, with more detail); with the page off
+the sidebar they are back on the top menu. They are **Add a person**, **Edit a person** (rename,
 link or unlink an HA person, or turn **Allowed in** off to block all their
 bands), **Link a band's Bluetooth**, **Remove a band**, **Remove a person**
 and **Settings** (show the page in the sidebar; **Charge reminder at (%)**,
@@ -167,22 +171,27 @@ battery at 20% or less), above the totals (click one to jump to it).
   page through them), let in, turned away or enrolled (administrators only).
   Hover a time for the full date. A turned-away band nobody owns has
   **Assign…**, which jumps to it under New bands.
-- **People and access:** **Lockdown** first, then who the readers let in,
-  one card per person (a row on a computer, stacked on a phone). Each has a
-  one-line access summary; **Access** has Allowed, Gets in
-  during lockdown, Guest and the guest pass; **Welcome and birthday** has the
+- **People:** **Lockdown** first, then who the readers let in, one short row
+  per person: their one-line access summary, their bands and their last tap.
+  Everything to change is in one **Settings** fold-out: the Home Assistant
+  person, **Access** (Allowed, Gets in during lockdown, Guest and the guest
+  pass), **Welcome and birthday** (with a link to the celebration shows) and
+  the **Enrol bands** and **Remove** buttons. Welcome and birthday has the
   person's **welcome colour** (the readers welcome their bands in it, on the
   ring and on their MagicBand+), welcome sound and birthday. **Enrol bands**:
   the next bands tapped that nobody owns become theirs (a banner shows the
   time left and a Stop button).
-- **Bands:** owner, NFC ID, type, last tap, nearby, battery and closest
-  bridge (a standard MagicBand has no Bluetooth, so it shows none of those).
+- **Bands:** each card shows the owner, last tap, battery, access and
+  whether it's nearby; **Details** has the NFC and Bluetooth IDs, the
+  closest bridge and the signal at each bridge (a standard MagicBand has no
+  Bluetooth, so it shows none of those).
   **Group by** person, band type, where (closest bridge), nearby or
   away, battery, the reader it was last tapped on, allowed in, or whether its
   Bluetooth is linked. **Sort by** owner, name, last tap, last heard, battery
   (lowest first), most taps or signal. A search box finds a band by name,
   owner, nickname or ID. Grouping and sorting are remembered in that browser.
-  Each band's **Manage** also sets its **own hours**: a daily time window
+  Each band's **Manage** sets its owner and nickname and its **own hours**
+  (one **Save** for all of them): a daily time window
   (an end earlier than the start means overnight), days of the week and an
   expiry date; the card shows the rule ("07:00–21:00, Mo Tu We Th Fr, until
   24 Dec"). A guest's pass applies on top. Each MagicBand+ shows a 7-day
@@ -228,8 +237,9 @@ battery at 20% or less), above the totals (click one to jump to it).
   (above the reader cards, or Configure → Settings), in
   `magicbhands_snapshots` in the config folder, and only administrators can
   see them.
-- **Bridges and band effects:** each bridge's fast mode, Bluetooth proxy,
-  **Wake bands**, **Ping** and health tiles. **Send to every band in range**,
+- **Bridges:** each bridge's fast mode, Bluetooth proxy, **Wake bands**,
+  **Ping** and health tiles.
+- **Shows:** **Send to every band in range**,
   through the bridges: one-tap buttons (colours, rainbow, colour cycle,
   lightning, spin and buzz, buzz, stop), and **More: build your own**: one,
   two or five colours, a fade between two colours, a spinning circle, any
@@ -238,15 +248,20 @@ battery at 20% or less), above the totals (click one to jump to it).
   fade-out, and whether it stays on until you send Stop. **Through** sends it
   through every bridge (the whole house) or just one, which reaches only the
   bands near that bridge.
-- **Celebrations and tap passport:** holiday and birthday shows after a
-  welcome, and everyone's taps, streaks and stamps (the stamps they have,
-  the next tap-count stamp, and all 16 in a fold-out).
+  Below it, **Celebrations** (holiday and birthday shows after a welcome)
+  and the **tap passport**: everyone's taps, streaks and stamps (the stamps
+  they have, the next tap-count stamp, and all 16 in a fold-out).
+
+On a phone the jump chips stay at the top as you scroll (they fade at the
+edge to show there are more), and a **↑** button takes you back to the top.
 
 The page is for Home Assistant **administrators** (it manages who the
 readers let in). A household member who isn't an administrator sees a note
-saying so: they can see who's allowed and use the readers, bridges and band
-effects, while Recent taps, Lockdown, enrolment, Celebrations and the
-controls that change people and bands are hidden or switched off. That's
+saying what they can do and to ask a Home Assistant administrator for the
+rest: they see who's allowed and each band's battery and last tap as
+read-only rows, and can use the readers, bridges and band effects, while
+Recent taps, Lockdown, enrolment, Celebrations and the Manage and Settings
+fold-outs that change people and bands are hidden. That's
 for clarity only: Home Assistant itself refuses those actions to anyone who
 isn't an administrator.
 
@@ -340,7 +355,7 @@ it welcomed the band, so a tap the reader turned away never gets a show:
    Day, Veterans Day), Halloween, Thanksgiving, Hanukkah (all eight days) and
    Christmas (24 and 25 Dec).
 
-Each can be turned off in the **Celebrations and tap passport** section. The **Coming up**
+Each can be turned off under **Celebrations** in the **Shows** section. The **Coming up**
 buttons preview a show on the reader. `magicband.play_show` with
 `show: Today` plays today's holiday show (or a random everyday one), which
 the light-show blueprint offers too.

@@ -17,7 +17,7 @@ exceptions:
   - rule: "2 Releases through the standard's reusable release.yml"
     reason: "The release needs the signing key in the release-signing environment and attestations of the signed files, so sign, deploy and release stay this repository's own jobs"
   - rule: "1.5 Dependabot minor/patch merge themselves"
-    reason: "Updates to the hash-pinned signing tools (pip) and to the actions the signing job runs (checkout, setup-python, download/upload-artifact, attest-build-provenance, upload-pages-artifact) wait for the owner"
+    reason: "Updates to the hash-pinned signing tools (pip), to every action in the jobs that build, sign or publish the firmware and update site (checkout, setup-python, cache, upload/download-artifact, attest-build-provenance, upload-pages-artifact, deploy-pages) and to the shared standards workflows wait for the owner"
   - rule: "3.2 Check IDs"
     reason: "Existing IDs keep their prefixes and 3-digit numbers (INT for unit, FW for device); the manual stage keeps its FW-3xx and WALK-90x IDs; IDs are never renumbered"
   - rule: "3.1 Stages"

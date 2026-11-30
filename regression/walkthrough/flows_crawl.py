@@ -119,11 +119,19 @@ async def test_crawl_the_flows(hass: HomeAssistant) -> None:
     # Options flow ("Configure"): the menu, then every entry in it.
     menu = await hass.config_entries.options.async_init(entry.entry_id)
     screens.append(describe("options", menu))
-    for option in menu.get("menu_options") or []:
-        start = await hass.config_entries.options.async_init(entry.entry_id)
-        res = await hass.config_entries.options.async_configure(start["flow_id"], {"next_step_id": option})
-        screen = {**describe("options", res), "opened_from": option}
+    # Every entry, following submenus (People and bands sits one level down while the page is in the sidebar).
+    todo = [[o] for o in menu.get("menu_options") or []]
+    while todo:
+        path = todo.pop(0)
+        option = path[-1]
+        res = await hass.config_entries.options.async_init(entry.entry_id)
+        for step in path:
+            res = await hass.config_entries.options.async_configure(res["flow_id"], {"next_step_id": step})
+        screen = {**describe("options", res), "opened_from": " → ".join(path)}
         screens.append(screen)
+        if res["type"] == FlowResultType.MENU:
+            todo += [[*path, o] for o in res.get("menu_options") or []]
+            continue
         # One step further where the first screen only picks someone to edit (edit a person -> their details).
         if res["type"] == FlowResultType.FORM:
             pick = [f for f in fields(res) if f["name"] == "person" and f.get("options")]

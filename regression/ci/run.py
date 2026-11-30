@@ -1007,7 +1007,7 @@ def workflow_checks() -> None:
         assert env == "release-signing" or (isinstance(env, dict) and env.get("name") == "release-signing"), env
 
     @check("CI-035", F_WF, "deploy and release need sign; both run only for a release (an untagged VERSION on main, "
-           "pushed or from a release run) on main; release also waits for the private-terms check and checks the "
+           "pushed or from a release run) on main; deploy and release also wait for the private-terms check, and release checks the "
            "commit is on main")
     def _():
         for name in ("deploy", "release"):
@@ -1015,7 +1015,8 @@ def workflow_checks() -> None:
             assert "sign" in needs and "changes" in needs, (name, needs)
             assert jobs[name]["if"].strip() == "needs.changes.outputs.release == 'true' && github.ref == 'refs/heads/main'", \
                 (name, jobs[name]["if"])
-        assert "privacy-denylist" in jobs["release"]["needs"], jobs["release"]["needs"]
+        for name in ("deploy", "release"):  # the update site and the GitHub Release both wait for the private terms
+            assert "privacy-denylist" in jobs[name]["needs"], (name, jobs[name]["needs"])
         on_main = [s for s in _steps(jobs["release"]) if "merge-base --is-ancestor" in (s.get("run") or "")]
         assert on_main, "release doesn't check the commit is on main"
 
@@ -1196,13 +1197,16 @@ def workflow_checks() -> None:
         assert jobs["site-check"].get("needs") == "build", jobs["site-check"].get("needs")
 
     @check("CI-060", F_WF, "A pull request skips the firmware build only when it changes nothing the firmware is built "
-           "from (esphome/, components/, VERSION, ci.yml, the signing requirements and build scripts); a release always "
+           "from (esphome/, components/, VERSION, ci.yml, the signing requirements and build scripts, the installer page and "
+           "icon); a release always "
            "builds")
     def _():
         groups = _changed_groups
         for path in ("esphome/magicband-reader.yaml", "components/magicband/reader.cpp", "VERSION",
                      ".github/workflows/ci.yml", ".github/requirements-signing.txt",
-                     ".github/scripts/signed_build.py", ".github/scripts/make_site.py", "new/unknown.txt"):
+                     ".github/scripts/signed_build.py", ".github/scripts/make_site.py", "new/unknown.txt",
+                     "web/index.html", "docs/images/icon.png",
+                     "custom_components/magicband/frontend/fonts/x.woff2"):  # the installer site make_site.py assembles
             assert "firmware" in groups(path), f"a change to {path} would skip the build"
         for path in ("docs/security.md", "regression/RUNS.md", "custom_components/magicband/readers.py", "README.md"):
             assert "firmware" not in groups(path), f"{path} would build the firmware"
@@ -1254,8 +1258,8 @@ def workflow_checks() -> None:
         assert cq.get("permissions") in ({"contents": "read"}, {}), cq.get("permissions")
 
     @check("CI-065", F_WF, "Dependabot: weekly on Sunday, grouped minor and patch updates (GitHub Actions, the pinned "
-           "signing tools); the ones that merge themselves never include the signing tools or the actions the signing "
-           "job runs, and merge only after CI (workflow_run) with ci-result confirmed on the commit (standard 1.3.0+)")
+           "signing tools); the ones that merge themselves never include the signing tools, the actions of the jobs that "
+           "build, sign or publish, or the standards workflows, and merge only after CI (workflow_run) with ci-result confirmed on the commit (standard 1.3.0+)")
     def _():
         db = _yaml_load((REPO / ".github" / "dependabot.yml").read_text())
         ups = {u["package-ecosystem"]: u for u in db["updates"]}
@@ -1266,12 +1270,19 @@ def workflow_checks() -> None:
                 assert set(g.get("update-types") or []) <= {"minor", "patch"}, (name, g)
         signing = ups["github-actions"]["groups"]["signing"]["patterns"]
         used = {re.sub(r"@.*", "", u) for u in _uses(fw) if "/" in u and not u.startswith(STD_WF)}
-        sign_uses = {re.sub(r"@.*", "", s["uses"]) for s in _steps(jobs["sign"]) if "uses" in s}
-        assert sign_uses <= set(signing), sign_uses - set(signing)
+        # every action in the jobs that build, sign or publish (the build job's output is what gets signed)
+        sign_uses = {re.sub(r"@.*", "", s["uses"]) for j in ("build", "sign", "deploy", "release", "site-check")
+                     for s in _steps(jobs[j]) if "uses" in s}
+        std_uses = {re.sub(r"@.*", "", u) for d, _t in [(fw, fw_text), *others.values()] for u in _uses(d) if u.startswith(STD_WF)}
         am, am_text = others["dependabot-automerge.yml"]
         cond = re.sub(r"\s+", " ", json.dumps(am))
+        def held(action):  # in the signing group by its owner/repo, the name Dependabot matches the patterns against
+            return "/".join(action.split("/")[:2]) in signing
+        assert all(held(a) for a in sign_uses), sorted(a for a in sign_uses if not held(a))
+        assert all(held(u) for u in std_uses), std_uses
         for action in sign_uses:
-            assert action.split("/", 1)[1] in cond, f"auto-merge doesn't exclude {action}"
+            assert action.split("/", 1)[1].split("/")[0] in cond, f"auto-merge doesn't exclude {action}"
+        assert "project-standards" in cond, "auto-merge doesn't exclude the standards workflows"
         assert "pip" in cond and "/signing-" in cond, "auto-merge doesn't exclude the signing tools"
         # it runs after CI and lets the shared workflow confirm ci-result on the commit (never merges on a red CI)
         assert am["on"] == {"workflow_run": {"workflows": [fw["name"]], "types": ["completed"]}}, am["on"]
