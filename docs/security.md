@@ -358,7 +358,7 @@ secrets files, and on private terms the owner keeps in the `PRIVACY_DENYLIST`
 secret of the `privacy` environment (never in the repository). That
 environment is limited to `main`, so only the run after a merge (and Run
 workflow on `main`) checks the private terms, and that run fails if the secret
-is empty. A release waits for it. It checks commit messages and names, file
+is empty. A release (the GitHub Release and the update site devices install from) waits for it. It checks commit messages and names, file
 names and paths, every tracked file, and everything **each new commit adds**,
 so a value added and removed again in one push is still caught (it stays in
 the public history). Each commit's files are listed NUL-separated and read one
@@ -511,7 +511,8 @@ wrong or its limits no longer hold.
   Actions minutes, CodeQL runs once a week and on demand
   (`.github/workflows/codeql.yml`), and Dependabot proposes updates weekly
   (minor and patch updates merge themselves when CI passes, except the signing
-  tools and the actions the signing job runs, which wait for the owner).
+  tools, every action in the jobs that build, sign or publish the firmware and
+  the update site, and the shared standards workflows, which wait for the owner).
   A problem CodeQL would catch can sit on `main` for up to a week, and the
   private terms are only checked after a merge to `main` (pull requests run the
   guard without them; it is also run locally, with them, before every push). *Why acceptable:* everything that reaches a device still has to be

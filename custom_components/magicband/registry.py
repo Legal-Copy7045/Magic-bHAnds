@@ -55,6 +55,12 @@ def display_uid(uid: str) -> str:
     return "-".join(uid[i : i + 2] for i in range(0, len(uid), 2))
 
 
+def log_uid(uid: str | None) -> str:
+    """A band ID shortened for Home Assistant's log (the last 5 characters, as in diagnostics): enough to tell bands
+    apart, not enough to copy one. Full band IDs never go in the log."""
+    return f"…{display_uid(uid)[-5:]}" if uid else "?"
+
+
 BAND_TYPES = ("auto", "plus", "classic")
 
 
@@ -244,7 +250,7 @@ class MagicBandRegistry:
                 _LOGGER.warning("Skipping a damaged band in the MagicbHAnds store: %s", err)
                 continue
             if parse_uid(band.uid) is None:
-                _LOGGER.warning("Band %r isn't a valid NFC ID; it's kept but never allowed in", band.uid)
+                _LOGGER.warning("Band %s isn't a valid NFC ID; it's kept but never allowed in", log_uid(band.uid))
             bands[band.uid] = band
         released = {d for d in raw.get("released_readers", []) or [] if isinstance(d, str)}
         cameras = {

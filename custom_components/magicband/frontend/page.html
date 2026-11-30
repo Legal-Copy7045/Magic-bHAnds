@@ -344,7 +344,8 @@ function msgLine(k){ const m=MSGS[k]; if(m&&m.until&&m.until<Date.now()) delete 
 // the message line of the card or settings group a control is in
 const mkOf=x=>{ const c=x&&x.closest('[data-mk]'); return c?c.dataset.mk:null; };
 // a remove or forget asks for a second tap within 4 seconds
-function armed(key){ if(ARM[key]&&ARM[key]>Date.now()){ delete ARM[key]; return true; } ARM[key]=Date.now()+4000; render(); setTimeout(render,4100); return false; }
+function armed(key){ if(ARM[key]&&ARM[key]>Date.now()){ delete ARM[key]; return true; } ARM[key]=Date.now()+4000; render();
+  setTimeout(()=>{ if(ARM[key]&&ARM[key]<=Date.now()) delete ARM[key]; render(); },4100); return false; }  // the label goes back when the window ends
 // an on/off switch: role="switch" and aria-checked follow the "on" class on every redraw; label names what and whose
 const swBtn=(on,label,attrs,cls,id)=>`<button type="button" class="tg${on?' on':''}${cls||''}" role="switch" aria-checked="${on?'true':'false'}" aria-label="${esc(label)}"${id?` id="${esc(id)}"`:''} ${attrs||''}></button>`;
 const tg=(e,what,who,id)=>e?swBtn(S(e).state==='on',what+(who?': '+who:''),`data-tg="${esc(e)}" data-what="${esc(what)}" title="${esc(what)}"${avail(e)?'':' disabled'}`,'',id):'<span class="muted">–</span>';

@@ -3,8 +3,8 @@
 # protection requires ci-result (STANDARD.md 1.5, project standard 1.4.0). Runs after CI finishes, in the default
 # branch's context; never checks out pull request code. Not merged automatically:
 #  - new major versions (the shared workflow leaves them for the weekly maintenance session);
-#  - this repository's exception: the "signing" group of GitHub Actions (the actions the release-signing job uses)
-#    and the hash-pinned signing tools (pip, .github/requirements-signing*.txt). Those touch the job that holds the
+#  - this repository's exception: the "signing" group of GitHub Actions (every action in the jobs that build, sign
+#    or publish the firmware and the update site, and the shared standards workflows) and the hash-pinned signing tools (pip, .github/requirements-signing*.txt). Those touch the job that holds the
 #    firmware signing key, so a person reviews them (.github/standard.yaml, exceptions). Single (ungrouped or
 #    security) updates of those actions are recognised by name in the branch.
 name: Dependabot auto-merge
@@ -26,6 +26,9 @@ jobs:
       && !contains(github.event.workflow_run.head_branch, 'actions/upload-artifact')
       && !contains(github.event.workflow_run.head_branch, 'actions/attest-build-provenance')
       && !contains(github.event.workflow_run.head_branch, 'actions/upload-pages-artifact')
+      && !contains(github.event.workflow_run.head_branch, 'actions/cache')
+      && !contains(github.event.workflow_run.head_branch, 'actions/deploy-pages')
+      && !contains(github.event.workflow_run.head_branch, 'project-standards')
     permissions:
       contents: write
       pull-requests: write

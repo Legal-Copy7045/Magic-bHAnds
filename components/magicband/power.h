@@ -58,6 +58,17 @@ template<typename Light> float shown_elements(Light &ring, bool rgbw) {
   return std::isfinite(e) ? std::min(std::max(e, 0.0f), worst) : worst;
 }
 
+// Whether the ring is still showing the full-power test's load: full white at full brightness, no effect. Anything
+// else (a tap's welcome, the idle glow, a show, the Ring light from Home Assistant) means the step didn't hold the
+// load it is testing, so the test stops without raising the budget.
+template<typename Light> bool power_test_load_shown(Light &ring, bool rgbw) {
+  auto v = ring.remote_values;
+  if (!v.is_on() || !(v.get_brightness() >= 0.99f)) return false;
+  const auto effect = ring.get_effect_name();
+  if (!effect.empty() && !(effect == "None")) return false;
+  return shown_elements(ring, rgbw) >= (rgbw ? 4.0f : 3.0f) - 0.01f;
+}
+
 // The test's step number i (0, 1, ...) for a ring of n LEDs, or 0 when the test is done: it
 // stops after the first step that no longer scales the ring down (more budget changes nothing).
 inline int power_test_step(int n, bool rgbw, int i) {

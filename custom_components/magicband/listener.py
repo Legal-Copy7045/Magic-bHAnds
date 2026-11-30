@@ -133,7 +133,8 @@ class BandListener:
         if heard.kind == "band":
             self.last_band = heard
             self.bands.appendleft(heard)
-            _LOGGER.info(
+            # Debug only: the raw advertisement identifies the band (turn on debug logging to see it).
+            _LOGGER.debug(
                 "%s %s (RSSI %s) via %s: 83 01 %s%s",
                 "Response from" if recent else "Heard",
                 address,

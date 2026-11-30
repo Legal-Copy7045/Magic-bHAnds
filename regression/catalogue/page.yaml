@@ -32,7 +32,7 @@
   since: 0.10.28
   docs: docs/integration.md#management-page
   match:
-  - '^[a-z]+:(PAGE\-020|PAGE\-061|PAGE\-062|PAGE\-064|PAGE\-065) '
+  - '^[a-z]+:(PAGE\-020|PAGE\-061|PAGE\-062|PAGE\-064|PAGE\-065|PAGE\-193) '
 - feature: Bands list
   docs: docs/integration.md#management-page
   match:

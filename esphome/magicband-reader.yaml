@@ -1030,6 +1030,9 @@ globals:
   - id: power_test_index
     type: int
     initial_value: "0"
+  - id: power_test_disturbed   # something else drove the ring during a step: the test stops, budget unchanged
+    type: bool
+    initial_value: "false"
   # LED elements the power cap is sized for now (components/magicband/power.h power_cap_for):
   # the colour shown, or during a change the bigger of the old and new colour.
   - id: ring_cap_elements
@@ -2118,6 +2121,7 @@ text_sensor:
       const int r = id(power_test_result), now = id(power_test_level);
       if (now > 0) return {"Testing " + to_string(now) + " LEDs"};
       if (r == 0) return {"Not run"};
+      if (r == -2000) return {"Stopped: the ring was used during the test; budget unchanged"};
       if (r <= -1000) return {"Not needed for " + to_string(-1000 - r) + " LEDs"};
       if (r < 0) return {"Restarted at " + to_string(-r) + " LEDs: budget " + to_string(magicband::power_budget_after_reset(-r))};
       return {"Passed at " + to_string(r) + " LEDs"};
@@ -2256,6 +2260,9 @@ script:
           const bool rgbw = id(ring_type).current_option() != "RGB";
           const float now = magicband::shown_elements(*id(ring), rgbw);
           id(ring_cap_elements) = std::max(id(ring_cap_elements), now);
+          // A tap, the idle glow or a show took the ring over during a full-power test step.
+          if (id(power_test_level) > 0 && !magicband::power_test_load_shown(*id(ring), rgbw))
+            id(power_test_disturbed) = true;
       - script.execute: ring_cap_apply
       - delay: 400ms
       - lambda: |-
@@ -2286,11 +2293,13 @@ script:
     mode: single
     then:
       - globals.set: {id: power_test_index, value: "0"}
+      - globals.set: {id: power_test_disturbed, value: "false"}
       - while:
           condition:
             lambda: |-
               const bool rgbw = id(ring_type).current_option() != "RGB";
-              return magicband::power_test_step(static_cast<int>(id(ring_count).state), rgbw, id(power_test_index)) != 0;
+              return !id(power_test_disturbed) &&
+                     magicband::power_test_step(static_cast<int>(id(ring_count).state), rgbw, id(power_test_index)) != 0;
           then:
             - lambda: |-
                 const bool rgbw = id(ring_type).current_option() != "RGB";
@@ -2313,7 +2322,10 @@ script:
           const int n = static_cast<int>(id(ring_count).state);
           id(power_test_level) = 0;
           const bool rgbw = id(ring_type).current_option() != "RGB";
-          if (magicband::power_cap(n, rgbw, magicband::POWER_BUDGET_DEFAULT) >= 1.0f) {
+          if (id(power_test_disturbed)) {  // the load wasn't held: keep the budget as it was
+            id(power_test_result) = -2000;
+            ESP_LOGW("reader", "Full-power test stopped: the ring was used during step %d; budget unchanged", last);
+          } else if (magicband::power_cap(n, rgbw, magicband::POWER_BUDGET_DEFAULT) >= 1.0f) {
             id(power_test_result) = -1000 - n;  // within the default budget already: nothing to raise
           } else {
             id(power_test_result) = last;

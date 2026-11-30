@@ -350,6 +350,13 @@ scenario('desk-actions', { width: 1400 }, async ({ p, f, errs }) => {
     const r = await f.evaluate(async () => { const c = __card(/Front/); c.querySelector('details.hp').open = true; const b = c.querySelector('[data-restart]'); const n0 = __C(); b.click(); await __w(60);
       const b2 = __card(/Front/).querySelector('[data-restart]'); const a = { t: b2.textContent, first: __since(n0).some(x => x[2] === 'press') }; b2.click(); await __w(200); a.call = (__since(n0).find(x => x[2] === 'press') || [])[3]; return a; });
     return [/Tap again to restart/.test(r.t) && !r.first && r.call && r.call.entity_id === 'button.front_door_reader_restart', r]; });
+  await chk('PAGE-193', F.arm, 'A second-tap button goes back to its own label once its 4 s window ends, and the next tap arms it again instead of acting', async () => {
+    const r = await f.evaluate(async () => { const c = __card(/Front/); c.querySelector('details.hp').open = true; const n0 = __C();
+      __card(/Front/).querySelector('[data-restart]').click(); await __w(60); const armedT = __card(/Front/).querySelector('[data-restart]').textContent;
+      await __w(4300); const after = __card(/Front/).querySelector('[data-restart]').textContent;
+      __card(/Front/).querySelector('[data-restart]').click(); await __w(60);
+      return { armedT, after, again: __card(/Front/).querySelector('[data-restart]').textContent, pressed: __since(n0).some(x => x[2] === 'press') }; });
+    return [/Tap again/.test(r.armedT) && r.after === 'Restart' && /Tap again/.test(r.again) && !r.pressed, r]; });
   await chk('PAGE-066', F.render, 'No console errors or page errors (desktop, actions; the mock’s deliberate rejections excluded)', async () => [!errs.length, errs]);
 });
 

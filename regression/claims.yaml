@@ -54,7 +54,7 @@
   where: [docs/security.md#devices-and-updates]
   code: ["esphome/*.yaml", "esphome/magicband-addon.yaml"]
 - id: CLM-014
-  claim: Nearby radios can only do what docs/security.md "Limits on what nearby radios can do" says (Bluetooth band effects need a bridge and are rate-limited; band IDs never appear in logs).
+  claim: Nearby radios can only do what docs/security.md "Limits on what nearby radios can do" says (Bluetooth band effects need a bridge and are rate-limited; the reader firmware never logs band IDs, and the integration logs NFC band IDs only shortened to their last 5 characters, raw Bluetooth advertisements only at debug level).
   where: [docs/security.md#limits-on-what-nearby-radios-can-do]
   code: ["components/magicband/*", "custom_components/magicband/bridges.py", "custom_components/magicband/listener.py"]
 - id: CLM-015

@@ -475,7 +475,10 @@ def _handle_scan(hass: HomeAssistant, data: MagicBandData, tag_id: str, device_i
         before = snapshots.recording_id(hass, camera)
 
         async def _snapshot() -> None:
-            if snap := await snapshots.async_capture(hass, camera, before):
+            snap = await snapshots.async_capture(hass, camera, before)
+            # A Ring picture can take minutes: if MagicbHAnds was reloaded meanwhile, this tap's history belongs
+            # to the old instance, and saving it would overwrite the taps recorded since the reload.
+            if snap and any(getattr(e, "runtime_data", None) is data for e in hass.config_entries.async_entries(DOMAIN)):
                 entry["snapshot"] = snap
                 data.history.changed()
                 async_dispatcher_send(hass, SIGNAL_UPDATED)
