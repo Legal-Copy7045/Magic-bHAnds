@@ -1044,7 +1044,6 @@ async def test_a_reader_that_reconnects_gets_the_list_at_once(
 
 async def test_an_access_window_that_starts_when_it_ends_is_refused(hass: HomeAssistant, setup_integration) -> None:
     """07:00 to 07:00 would leave no time to get in (it isn't "any time"), so the services refuse it."""
-    from homeassistant.exceptions import HomeAssistantError
 
     await _person_with_band(hass)
     from homeassistant.exceptions import ServiceValidationError
