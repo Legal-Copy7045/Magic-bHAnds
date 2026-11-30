@@ -43,6 +43,9 @@ e = html.escape
 MAX_IMAGES = 40
 
 
+STD_FINDINGS = HERE.parent / "out" / "findings"  # the standard reviewers' files (regression/out/findings)
+
+
 def load(out: Path = OUT):
     def read(name, default):
         p = out / name
@@ -58,9 +61,12 @@ def load(out: Path = OUT):
     if isinstance(found, list):
         found = {"findings": found}
     found = {"findings": list(found.get("findings", [])), "menus": list(found.get("menus", []))}
-    # The global /walkthrough skill's reviewer files (project standard: regression/out/findings/walkthrough-*.json)
+    # The global /walkthrough skill's reviewer files (project standard: regression/out/findings/walkthrough-*.json).
+    # When they exist they are this run's findings; an older merged findings.json is from an earlier run.
+    if any((STD_FINDINGS / f"walkthrough-{who}.json").is_file() for who in ("desktop", "phone")):
+        found = {"findings": [], "menus": []}
     for who in ("desktop", "phone"):
-        p = HERE.parent / "out" / "findings" / f"walkthrough-{who}.json"
+        p = STD_FINDINGS / f"walkthrough-{who}.json"
         try:
             data = json.loads(p.read_text()) if p.is_file() else {}
         except json.JSONDecodeError:
@@ -74,7 +80,13 @@ def load(out: Path = OUT):
                              if isinstance(x, str)]})
         menus = data.get("proposed_menus") or []
         if isinstance(menus, dict):
-            menus = [{"role": k, "menu": v if isinstance(v, list) else [str(v)], "why": ""} for k, v in menus.items()]
+            def _label(item) -> str:  # a menu entry: a label, or a section {section, items: [...]}
+                if isinstance(item, dict):
+                    items = ", ".join(str(i) for i in item.get("items", []) or [])
+                    return f"{item.get('section', '')}: {items}" if items else str(item.get("section", ""))
+                return str(item)
+            menus = [{"role": k, "menu": [_label(x) for x in (v if isinstance(v, list) else [v])], "why": ""}
+                     for k, v in menus.items()]
         found["menus"] += [{**m, "role": f"{m.get('role', '')} ({who} reviewer)"} for m in menus if isinstance(m, dict)]
     notes = read("notes.json", {})
     findings = sorted(found.get("findings", []), key=lambda f: (GROUPS.index(f["group"]) if f.get("group") in GROUPS else 99,

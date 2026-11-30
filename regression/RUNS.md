@@ -5,6 +5,7 @@ No real names, hosts or device IDs: this file is public.
 
 | Date (UTC) | Commit | Version | Audit | Pass | Fail | Skip | Manual due | Failing IDs | Findings | Report |
 |---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-30 12:17 | `3c3443f` | 0.10.43 | full (full check) | 1130 | 1 | 5 | 45 | LIVE-006 | 1 medium, 7 low, 1 info | [regression](https://claude.ai/artifact/XZLBtezEhawCL1am8XatZY) · [walkthrough](https://claude.ai/artifact/4UFtK49U9eZtgHoe8FkWGb) |
 | 2026-11-26 00:00 | 690a610 | 0.10.37 | full check (review: full) | 704 | 1 | 3 | 19 | QUAL-006 | BUG-031..037, SEC-024..029, ATK-001..004 | https://claude.ai/artifact/XZLBtezEhawCL1am8XatZY |
 
 Earlier runs, from before the standard log (newest first):

@@ -54,8 +54,9 @@ def load():
     findings, claims = [], []
     named = {c["id"]: c for c in (yaml.safe_load((HERE / "claims.yaml").read_text()) or [])} \
         if (HERE / "claims.yaml").is_file() else {}
-    files = sorted(OUT.glob("findings*.json")) + sorted(p for p in (OUT / "findings").glob("*.json")
-                                                         if not p.name.startswith("walkthrough"))
+    std = sorted(p for p in (OUT / "findings").glob("*.json") if not p.name.startswith("walkthrough"))
+    # the global skills' reviewer files are this run's; out/findings-*.json are from runs before the standard
+    files = std or sorted(OUT.glob("findings*.json"))
     for p in files:
         try:
             data = json.loads(p.read_text())
