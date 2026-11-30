@@ -144,6 +144,16 @@ class Band:
         return _in_window(now, self.access_from, self.access_until, self.access_days)
 
 
+def _check_window(current_from: str | None, current_until: str | None, new_from, new_until) -> None:
+    """Refuse a daily window whose start equals its end: it would leave no time to get in (07:00 to 07:00 isn't
+    "any time"; leaving both empty is)."""
+    f = current_from if new_from == "keep" else (new_from.strftime("%H:%M") if new_from else None)
+    u = current_until if new_until == "keep" else (new_until.strftime("%H:%M") if new_until else None)
+    if f and u and f == u:
+        raise ValueError(f"The start and end are both {f}, which leaves no time to get in. "
+                         "Leave both empty for any time of day.")
+
+
 def _in_window(now: datetime, access_from: str | None, access_until: str | None, days: list[str] | None) -> bool:
     """A daily window ("HH:MM" to "HH:MM", on some weekdays). Nothing set: always."""
     start, end = _parse_time(access_from), _parse_time(access_until)
@@ -600,6 +610,7 @@ class MagicBandRegistry:
         band = self._data.bands.get(normalize_uid(uid))
         if band is None:
             raise ValueError("Unknown band")
+        _check_window(band.access_from, band.access_until, access_from, access_until)
         if expires != "keep":
             band.expires = dt_util.as_utc(expires).isoformat() if expires else None
         if access_from != "keep":
@@ -628,6 +639,7 @@ class MagicBandRegistry:
         person = self._data.people.get(person_id)
         if person is None:
             raise ValueError("Unknown person")
+        _check_window(person.access_from, person.access_until, access_from, access_until)
         if valid_from != "keep":
             person.valid_from = dt_util.as_utc(valid_from).isoformat() if valid_from else None
         if valid_until != "keep":

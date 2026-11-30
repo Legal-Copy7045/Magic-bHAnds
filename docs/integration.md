@@ -239,7 +239,7 @@ battery at 20% or less), above the totals (click one to jump to it).
   see them.
 - **Bridges:** each bridge's fast mode, Bluetooth proxy, **Wake bands**,
   **Ping** and health tiles.
-- **Shows and effects:** **Send to every band in range**,
+- **Shows:** **Send to every band in range**,
   through the bridges: one-tap buttons (colours, rainbow, colour cycle,
   lightning, spin and buzz, buzz, stop), and **More: build your own**: one,
   two or five colours, a fade between two colours, a spinning circle, any
@@ -355,7 +355,7 @@ it welcomed the band, so a tap the reader turned away never gets a show:
    Day, Veterans Day), Halloween, Thanksgiving, Hanukkah (all eight days) and
    Christmas (24 and 25 Dec).
 
-Each can be turned off under **Celebrations** in the **Shows and effects** section. The **Coming up**
+Each can be turned off under **Celebrations** in the **Shows** section. The **Coming up**
 buttons preview a show on the reader. `magicband.play_show` with
 `show: Today` plays today's holiday show (or a random everyday one), which
 the light-show blueprint offers too.

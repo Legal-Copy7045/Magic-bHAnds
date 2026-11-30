@@ -113,7 +113,7 @@ scenario('desk-structure', { width: 1400 }, async ({ p, f, errs }) => {
       rules: !!document.querySelector('#rules [data-stg="lockdown"]'), celeb: !!document.querySelector('#celeb [data-stg="holiday_shows"]'), live: $('lstatus').textContent }));
     return [r.kpis === 6 && r.taps === 10 && r.people === 4 && r.bands === 7 && r.readers === 2 && r.bridges === 2 && r.send === 12 && r.pass === 3 && r.rules && r.celeb && /Live from Home Assistant/.test(r.live), r];
   }, await fullShot(p, f, 'desk-closed'));
-  await chk('PAGE-002', F.nav, 'Sections in order: Needs attention, Recent taps, People, Bands, Readers, Bridges, Shows and effects', async () => {
+  await chk('PAGE-002', F.nav, 'Sections in order: Needs attention, Recent taps, People, Bands, Readers, Bridges, Shows', async () => {
     const r = await f.evaluate(() => [...document.querySelectorAll('h2.sec')].map(h => h.id));
     return [JSON.stringify(r) === JSON.stringify(['s-attn', 's-taps', 's-people', 's-bands', 's-readers', 's-bridges', 's-shows']), r]; });
   await chk('PAGE-003', F.nav, 'Seven jump chips (Needs attention first, with its count), sticky', async () => {
@@ -179,15 +179,21 @@ scenario('desk-structure', { width: 1400 }, async ({ p, f, errs }) => {
   await chk('PAGE-024', F.bands, 'Owner, then name: bands nobody owns sort last', async () => {
     const r = await f.evaluate(() => { $('b-sort').value = 'person'; $('b-sort').onchange(); return [...document.querySelectorAll('#bands section.band > dl dd:first-of-type')].map(d => d.textContent.split(' ·')[0]); });
     return [r[r.length - 1].startsWith('nobody') && !r[0].startsWith('nobody'), r]; });
+  await chk('PAGE-199', F.bands, 'An owner picked before the page redraws is still saved: Save compares with Home Assistant’s data, not the form at the last redraw', async () => {
+    const r = await f.evaluate(async () => { const c = __band('Dog walker'); c.querySelectorAll('details').forEach(d => d.open = true); const k = c.querySelector('[data-own-go]').dataset.ownGo;
+      c.querySelector(`[data-own="${k}"]`).value = 'Casey'; render(); window.parent.__push && window.parent.__push(); await __w(300); render(); await __w(100);
+      const n0 = __C(); __band('Dog walker').querySelector('[data-own-go]').click(); await __w(300);
+      return __since(n0).filter(c => c[0] === 'ws' && c[1] === 'call_service' && /^(assign_band|set_band_access)$/.test(c[3])).map(c => [c[3], c[4].person]); });
+    return [r.some(c => c[0] === 'assign_band' && c[1] === 'Casey') && !r.some(c => c[0] === 'set_band_access'), r]; });
   await chk('PAGE-195', F.bands, 'A band card shows owner, last tap, battery and access; the NFC and Bluetooth IDs, closest bridge and signal sit in a Details fold-out', async () => {
     const r = await f.evaluate(() => { const c = __band("Morgan's MagicBand+"); const top = [...c.querySelectorAll(':scope > dl dt')].map(x => x.textContent), d = c.querySelector('details.bdet');
       return { top, det: d ? [...d.querySelectorAll('dl dt')].map(x => x.textContent) : [], chips: d ? d.querySelectorAll('.chip').length : 0, outside: c.querySelectorAll(':scope > .chips').length, sum: d && d.querySelector('summary').textContent }; });
     return [JSON.stringify(r.top) === '["Owner","Last tap","Battery","Access"]' && ['NFC ID', 'Closest', 'Bluetooth'].every(x => r.det.includes(x)) && !r.outside, r]; });
-  await chk('PAGE-197', F.send, 'Shows and effects holds Send to every band and the Celebrations; the Bridges section holds only the bridges', async () => {
+  await chk('PAGE-197', F.send, 'Shows holds Send to every band and the Celebrations; the Bridges section holds only the bridges', async () => {
     const r = await f.evaluate(() => { const after = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
       return { send: after($('s-shows'), $('send')), celeb: after($('s-shows'), $('s-celeb')) && after($('send'), $('s-celeb')), bridgesFirst: after($('s-bridges'), $('bridges')) && after($('bridges'), $('s-shows')),
         heads: ['s-people', 's-bridges', 's-shows'].map(id => $(id).firstChild.textContent.trim()) }; });
-    return [r.send && r.celeb && r.bridgesFirst && JSON.stringify(r.heads) === '["People","Bridges","Shows and effects"]', r]; });
+    return [r.send && r.celeb && r.bridgesFirst && JSON.stringify(r.heads) === '["People","Bridges","Shows"]', r]; });
   await chk('PAGE-198', F.unknown, 'Needs attention says what each button does: “Assign owner” for a new band, “Connect Bluetooth” for a band heard over Bluetooth', async () => {
     const r = await f.evaluate(() => ({ assign: [...document.querySelectorAll('#unknown [data-u-go]')].map(b => b.textContent), link: [...document.querySelectorAll('#link [data-l-go]')].map(b => b.textContent) }));
     return [r.assign.length && r.assign.every(t => t === 'Assign owner') && r.link.every(t => t === 'Connect Bluetooth'), r]; });

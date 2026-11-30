@@ -315,4 +315,4 @@
   since: 0.10.44
   docs: docs/integration.md
   match:
-  - '^[a-z]+:(INT\-249|INT\-250|INT\-251) '
+  - '^[a-z]+:(INT\-249|INT\-250|INT\-251|INT\-252) '

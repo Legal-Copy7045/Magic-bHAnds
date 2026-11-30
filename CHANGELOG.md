@@ -16,7 +16,7 @@ Home Assistant integration share one version number.
   **Details** fold-out; each person is one short row with a single
   **Settings** fold-out; on a phone the jump chips fade at the edge to show
   there are more, and a **↑** button returns to the top.
-- **One place for each job**: **Shows and effects** holds Send to every band
+- **One place for each job**: **Shows** holds Send to every band
   and the Celebrations (the Bridges section has only the bridges); a band's
   Manage has one **Save** for owner, nickname and hours; Needs attention says
   **Assign owner** and **Connect Bluetooth**; while the page is in the
@@ -35,6 +35,16 @@ Home Assistant integration share one version number.
   4-second window ends.
 - Configure's **Add a person** screen is titled to match, and a band's
   label is called **Nickname** everywhere.
+- **Changing only a band's owner or nickname saves** even when the page
+  redrew while you were choosing (Save compared against the redrawn form
+  and said nothing had changed).
+- **An access window that starts when it ends** (07:00 to 07:00) is refused
+  with a clear message instead of quietly never letting the band in.
+- Notifications and the README point to **Assign owner** and **Connect
+  Bluetooth** on the page (and the new Configure → People and bands path).
+- For household members, an unpaired reader says to ask an administrator,
+  and the note at the top mentions the tap log; the Shows section heading
+  matches its jump chip.
 - CI: updates to the actions that build or publish the firmware and the
   update site now wait for review like the signing actions; the update site
   waits for the private-terms check like the GitHub Release; a change to the

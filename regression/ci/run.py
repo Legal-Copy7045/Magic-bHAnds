@@ -1205,7 +1205,8 @@ def workflow_checks() -> None:
         for path in ("esphome/magicband-reader.yaml", "components/magicband/reader.cpp", "VERSION",
                      ".github/workflows/ci.yml", ".github/requirements-signing.txt",
                      ".github/scripts/signed_build.py", ".github/scripts/make_site.py", "new/unknown.txt",
-                     "web/index.html", "docs/images/icon.png"):  # the installer site make_site.py assembles
+                     "web/index.html", "docs/images/icon.png",
+                     "custom_components/magicband/frontend/fonts/x.woff2"):  # the installer site make_site.py assembles
             assert "firmware" in groups(path), f"a change to {path} would skip the build"
         for path in ("docs/security.md", "regression/RUNS.md", "custom_components/magicband/readers.py", "README.md"):
             assert "firmware" not in groups(path), f"{path} would build the firmware"
@@ -1275,8 +1276,8 @@ def workflow_checks() -> None:
         std_uses = {re.sub(r"@.*", "", u) for d, _t in [(fw, fw_text), *others.values()] for u in _uses(d) if u.startswith(STD_WF)}
         am, am_text = others["dependabot-automerge.yml"]
         cond = re.sub(r"\s+", " ", json.dumps(am))
-        def held(action):  # in the signing group: by exact name or a "name/*" pattern
-            return action in signing or any(p.endswith("/*") and action.startswith(p[:-1]) for p in signing)
+        def held(action):  # in the signing group by its owner/repo, the name Dependabot matches the patterns against
+            return "/".join(action.split("/")[:2]) in signing
         assert all(held(a) for a in sign_uses), sorted(a for a in sign_uses if not held(a))
         assert all(held(u) for u in std_uses), std_uses
         for action in sign_uses:

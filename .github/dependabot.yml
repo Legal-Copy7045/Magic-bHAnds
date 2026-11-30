@@ -14,7 +14,8 @@ updates:
       signing:                  # actions the release-signing job uses: reviewed by a person
         patterns: ["actions/checkout", "actions/setup-python", "actions/download-artifact", "actions/upload-artifact",
                    "actions/attest-build-provenance", "actions/upload-pages-artifact", "actions/cache",
-                   "actions/cache/*", "actions/deploy-pages", "Legal-Copy7045/project-standards/*"]
+                   "actions/cache/*", "actions/deploy-pages", "Legal-Copy7045/project-standards",
+                   "Legal-Copy7045/project-standards/*"]
         update-types: [minor, patch]
       actions:
         patterns: ["*"]

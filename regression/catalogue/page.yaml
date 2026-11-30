@@ -197,8 +197,8 @@
   docs: docs/integration.md
   match:
   - '^[a-z]+:(PAGE\-186|PAGE\-187) '
-- feature: 'Streamlined page (0.10.44): a household member sees read-only rows and whom to ask; band cards with a Details fold and one Save; one Settings fold per person; Shows and effects in one section; clearer Needs attention buttons; back to top on phones'
+- feature: 'Streamlined page (0.10.44): a household member sees read-only rows and whom to ask; band cards with a Details fold and one Save; one Settings fold per person; Shows in one section; clearer Needs attention buttons; back to top on phones'
   since: 0.10.44
   docs: docs/integration.md#management-page
   match:
-  - '^[a-z]+:(PAGE\-193|PAGE\-194|PAGE\-195|PAGE\-196|PAGE\-197|PAGE\-198) '
+  - '^[a-z]+:(PAGE\-193|PAGE\-194|PAGE\-195|PAGE\-196|PAGE\-197|PAGE\-198|PAGE\-199) '

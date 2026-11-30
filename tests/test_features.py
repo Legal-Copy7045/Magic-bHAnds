@@ -1040,3 +1040,16 @@ async def test_a_reader_that_reconnects_gets_the_list_at_once(
     hass.states.async_set(paired, "off", {"x": 1})  # an ordinary update isn't a reconnect
     await hass.async_block_till_done()
     assert asked.await_count == 1
+
+
+async def test_an_access_window_that_starts_when_it_ends_is_refused(hass: HomeAssistant, setup_integration) -> None:
+    """07:00 to 07:00 would leave no time to get in (it isn't "any time"), so the services refuse it."""
+    from homeassistant.exceptions import HomeAssistantError
+
+    await _person_with_band(hass)
+    with pytest.raises((HomeAssistantError, ValueError), match="no time to get in"):
+        await hass.services.async_call(DOMAIN, "set_band_access", {"band": TAG, "from": "07:00", "until": "07:00"},
+                                       blocking=True)
+    await hass.services.async_call(DOMAIN, "set_band_access", {"band": TAG, "from": "07:00", "until": "19:00"}, blocking=True)
+    with pytest.raises((HomeAssistantError, ValueError), match="no time to get in"):
+        await hass.services.async_call(DOMAIN, "set_band_access", {"band": TAG, "until": "07:00"}, blocking=True)

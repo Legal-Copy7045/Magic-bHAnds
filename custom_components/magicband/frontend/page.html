@@ -197,7 +197,7 @@ table.t .tag{white-space:nowrap}table.t td.when{white-space:nowrap}table.t td.pi
 <nav class="jump" id="jump" aria-label="Sections"></nav>
 <div class="status" id="status"></div>
 <div class="kpis" id="kpis"></div>
-<p class="ronote" id="ro-note" hidden>You’re signed in as a household member. You can see who’s allowed and each band’s battery and last tap, test and adjust the readers and bridges, re-send the list and light up the bands. To add or change people, bands or access, ask a Home Assistant administrator.</p>
+<p class="ronote" id="ro-note" hidden>You’re signed in as a household member. You can see who’s allowed and each band’s battery and last tap, test and adjust the readers and bridges, re-send the list and light up the bands. To add or change people, bands or access, or to see the tap log, ask a Home Assistant administrator.</p>
 
 <div class="sect" id="attn-wrap" hidden>
 <h2 class="sec" id="s-attn">Needs attention</h2>
@@ -238,7 +238,7 @@ table.t .tag{white-space:nowrap}table.t td.when{white-space:nowrap}table.t td.pi
 <h2 class="sec" id="s-bridges">Bridges <small>Bluetooth listeners near the bands; each card has its own Wake and Ping</small></h2>
 <div class="grid" id="bridges"></div>
 
-<h2 class="sec" id="s-shows">Shows and effects <small>light up the bands, and the shows after a welcome</small></h2>
+<h2 class="sec" id="s-shows">Shows <small>light up the bands, and the shows after a welcome</small></h2>
 <section class="tc"><h3>Send to every band in range <small>through the bridges</small></h3>
   <div class="btns" id="send"></div><div class="msg" id="send-msg"></div>
   <details class="more" id="sx"><summary>More: build your own</summary>
@@ -399,7 +399,7 @@ function problems(I,RD,BR,B){ const out=[];
     if(!R.on){ out.push(['b',n+' is offline',go,'Check its power and Wi-Fi; it reconnects on its own.',1]); return; }
     if(R.st==='failed') out.push(['b',n+': list not applied',go,(R.err?esc(R.err)+'. ':'')+'The reader turned the allowed list down. <span class="btns"><button class="btn sm" data-sync>Re-send list to readers</button></span>',1]);
     if(R.locked) out.push(['b',n+' is locked out',go,'Too many turned-away taps: it ignores taps until the lockout time is up.'+(R.lockSw?` <span class="btns"><button class="btn sm" data-endlock="${esc(R.lockSw)}">End lockout now</button></span>`:''),1]);
-    if(R.unpaired) out.push(['w',n+' isn’t paired',go,'Tap a band on it only while MagicbHAnds’ notice in Settings → Repairs asks you to (it shows for 2 minutes at a time). The ring also breathes blue when someone else asks to pair it: a tap then would pair it with them.',1]); });
+    if(R.unpaired) out.push(['w',n+' isn’t paired',go,!ADMIN()?'Ask a Home Assistant administrator to pair it.':'Tap a band on it only while MagicbHAnds’ notice in Settings → Repairs asks you to (it shows for 2 minutes at a time). The ring also breathes blue when someone else asks to pair it: a tap then would pair it with them.',1]); });
   BR.forEach(d=>{ if(!online(I,d)) out.push(['b',dname(d)+' is offline','br'+devKey(d),'Check its power and network; it reconnects on its own.',1]); });
   const L=LIST&&LIST.lockdown; if(L&&L.length) out.push(['w','Lockdown is on','rules-card','Only the people you choose get in ('+esc(L.join(' · '))+').',0]);
   B.forEach(b=>{ const v=b.s.bat?num(b.s.bat):null; if(v!=null&&v<=LOW_BAT) out.push(['w',b.name+': battery '+Math.round(v)+'%','band-b'+String(b.d.id).replace(/[^\w]/g,''),'Charge it soon (a MagicBand+ charges on its USB cable).',1]); });
@@ -543,7 +543,7 @@ function bandCard(b,P,nfcOnly){ { const s=b.s, nearOn=s.near&&S(s.near).state===
         ${b.nfc?`<div class="form"><label for="own-${key}">Owner</label><select id="own-${key}" data-own="${key}"><option value="">nobody</option>${personOptions(P,b.person)}</select><input type="text" data-lab="${key}" value="${esc(b.label||'')}" placeholder="Nickname" aria-label="Nickname for ${esc(b.name)}"></div>`:''}
         ${typeSel&&typeKnown?`<div class="form"><span class="sub2">Type</span>${typeSel}</div>`:''}
         ${b.nfc?accessForm(key,b.nfc,listBand(b.nfc),pass?lp:null):''}
-        ${b.nfc?`<div class="btns"><button class="btn sm pri" data-own-go="${key}" data-band="${esc(b.nfc)}">Save</button><button class="btn sm ${ARM['ac'+key]?'arm':''}" data-acc-clear="${key}" data-band="${esc(b.nfc)}" title="Clears the hours, days and end date">${ARM['ac'+key]?'Tap again: allowed at any time':'Always allowed'}</button></div>`:''}
+        ${b.nfc?`<div class="btns"><button class="btn sm pri" data-own-go="${key}" data-band="${esc(b.nfc)}" data-base="${esc(JSON.stringify({o:b.person||'',l:b.label||'',a:accessBase(listBand(b.nfc))}))}">Save</button><button class="btn sm ${ARM['ac'+key]?'arm':''}" data-acc-clear="${key}" data-band="${esc(b.nfc)}" title="Clears the hours, days and end date">${ARM['ac'+key]?'Tap again: allowed at any time':'Always allowed'}</button></div>`:''}
         <div class="btns">${b.btid&&b.nfc?`<button class="btn sm ${ARM['ub'+key]?'arm':''}" data-unlink="${key}" data-bt="${esc(b.btid)}">${ARM['ub'+key]?'Tap again to unlink':'Unlink Bluetooth'}</button>`:''}
           ${b.nfc?`<button class="btn sm ${ARM['rm'+key]?'arm':''}" data-remove="${key}" data-band="${esc(b.nfc)}">${ARM['rm'+key]?'Tap again to remove':'Remove band'}</button>`:''}</div>
         ${b.nfc?'<p class="sub2" style="margin:4px 0 0">Unlink and Remove ask for a second tap.</p>':''}</details>`:''}
@@ -554,6 +554,12 @@ function accessText(lb){ if(!lb) return 'always'; const parts=[];
   if(lb.access_days&&lb.access_days.length) parts.push(lb.access_days.map(d=>DAY_LABEL[d]).join(' '));
   if(lb.expires) parts.push('until '+new Date(lb.expires).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}));
   const txt=parts.length?parts.join(', '):'always'; return lb.in_schedule===false&&parts.length?txt+' (not now)':txt; }
+// what the access form shows for a band's saved hours, in the same shape accessOf() reads from the form (so Save can
+// tell what changed from Home Assistant's own data, not from the form at the last redraw)
+function accessBase(lb){ lb=lb||{}; const pad=n=>String(n).padStart(2,'0'), e=lb.expires?new Date(lb.expires):null,
+    days=DAYS.filter(d=>(lb.access_days||[]).includes(d));
+  return {from:lb.access_from||null,until:lb.access_until||null,days:days.length?days:null,
+    expires:e?new Date(`${e.getFullYear()}-${pad(e.getMonth()+1)}-${pad(e.getDate())}T${pad(e.getHours())}:${pad(e.getMinutes())}`).toISOString():null}; }
 function accessForm(key,nfc,lb,gp){ lb=lb||{}; const exp=lb.expires?new Date(lb.expires):null, pad=n=>String(n).padStart(2,'0');
   const expV=exp?`${exp.getFullYear()}-${pad(exp.getMonth()+1)}-${pad(exp.getDate())}T${pad(exp.getHours())}:${pad(exp.getMinutes())}`:'';
   const pb=gp?passBits(gp):[];
@@ -567,7 +573,7 @@ function wireBands(){
   const accessOf=k=>{ const q=a=>document.querySelector(`[${a}="${k}"]`), days=[...document.querySelectorAll(`[data-ad="${k}"]:checked`)].map(c=>c.value), ex=q('data-ax').value;
     return {from:q('data-af').value||null,until:q('data-au').value||null,days:days.length?days:null,expires:ex?new Date(ex).toISOString():null}; };
   document.querySelectorAll('[data-acc-clear]').forEach(x=>x.onclick=()=>{ const k=x.dataset.accClear; if(!armed('ac'+k)) return; act(mb('set_band_access',{band:x.dataset.band,clear:true}),k,k,'Always allowed.').then(load); });
-  document.querySelectorAll('[data-own-go]').forEach(x=>{ const k=x.dataset.ownGo, start=JSON.stringify(accessOf(k)), own=document.querySelector(`[data-own="${k}"]`), lab=document.querySelector(`[data-lab="${k}"]`), o0=own.value, l0=lab.value.trim();
+  document.querySelectorAll('[data-own-go]').forEach(x=>{ const k=x.dataset.ownGo, base=JSON.parse(x.dataset.base||'{}'), start=JSON.stringify(base.a||{}), own=document.querySelector(`[data-own="${k}"]`), lab=document.querySelector(`[data-lab="${k}"]`), o0=base.o||'', l0=base.l||'';
     x.onclick=()=>{ const band=x.dataset.band, who=own.value, label=lab.value.trim(), acc=accessOf(k), calls=[];
       if(who!==o0||label!==l0) calls.push(()=>who?mb('assign_band',Object.assign({band,person:who},label?{label}:{})):mb('unassign_band',{band}));
       if(JSON.stringify(acc)!==start) calls.push(()=>mb('set_band_access',Object.assign({band},acc)));
