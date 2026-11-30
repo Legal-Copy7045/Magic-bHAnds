@@ -5,3 +5,6 @@ __pycache__/
 .pioenvs/
 .piolibdeps/
 bp2-*-ci.yaml
+
+# The carrier schematic PDF (tools/build.sh) stays local: its link boxes trip the private-terms check
+hardware/reader-carrier/docs/schematic.pdf

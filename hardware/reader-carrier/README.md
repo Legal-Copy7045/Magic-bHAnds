@@ -20,7 +20,7 @@ re-crimped or crossed over.
 
 ![Front and back copper](docs/board.png)
 
-[Schematic (PDF)](docs/schematic.pdf) · [Front](docs/front.svg) · [Back](docs/back.svg) · [DRC report](fab/drc.rpt)
+[Schematic (KiCad)](magicband-carrier.kicad_sch) · [Front](docs/front.svg) · [Back](docs/back.svg) · [DRC report](fab/drc.rpt)
 
 > **Status: routed, design rules pass, not yet built.** Every net in the
 > schematic matches the board pin for pin, the dev-board sockets follow
