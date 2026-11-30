@@ -101,6 +101,8 @@ h2.sec,h3.grp,.job h3{font-synthesis:none}
 h2.sec{font:400 34px/1.1 var(--mbh-display)!important}h3.grp{font:400 26px var(--mbh-display)!important}.job h3{font:400 26px/1.15 var(--mbh-display)!important}
 .brand h1 .ha{color:var(--mbh-ha);margin:0 .02em 0 .05em}
 /* phase 2 layout: sticky jump chips, status strip, attention stack, reader card parts */
+.totop{display:none;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;align-items:center;justify-content:center;width:48px;height:48px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 20px "Instrument Sans",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer}
+.totop[hidden]{display:none!important}
 .ronote{margin:0;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink-2);font-size:13.5px}
 body.ro .adm{display:none!important}
 .jump{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;padding:8px 0;margin:-12px 0 -14px;background:var(--ground)}
@@ -137,11 +139,13 @@ summary:focus-visible{border-radius:4px}
 /* people: one card per person; a row of fields on wide screens, stacked on phones */
 .plist{display:flex;flex-direction:column}
 .pc{border-top:1px solid var(--line);padding:12px 0 6px;min-width:0}.pc:first-child{border-top:0;padding-top:2px}
-.pc .pr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr) auto;grid-template-areas:"n ha b t a";gap:6px 16px;align-items:start;font-size:13.5px}
+.pc .pr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"n b t";gap:6px 16px;align-items:start;font-size:13.5px}
+.pc details.ps{margin-top:6px}.pc .psec{margin-top:10px}.pc .psec .mh small{font-weight:400}.pc details.ps>.btns{margin-top:10px}
+details.bdet{margin-top:6px}details.bdet summary small,details.ps summary small{font-weight:400;color:var(--muted)}
 .pc-n{grid-area:n;min-width:0}.pc-ha{grid-area:ha;min-width:0}.pc-b{grid-area:b;min-width:0}.pc-t{grid-area:t;min-width:0}.pc-a{grid-area:a;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-self:start}
 .pc h3{margin:0;font:700 15.5px "Bricolage Grotesque",sans-serif}.pc-l{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:2px}
 .pc-ha select{width:100%;max-width:240px}.pc .pm details.more{margin-top:6px}
-@media (max-width:760px){.pc .pr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"n n" "b t" "ha ha" "a a";gap:8px 12px}.pc-a{justify-content:flex-start}.pc-ha select{max-width:100%}
+@media (max-width:760px){.pc .pr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"n n" "b t";gap:8px 12px}.pc-a{justify-content:flex-start}.pc-ha select{max-width:100%}
   #people .pmset{grid-template-columns:minmax(0,1fr);gap:2px 0}#people .pmset>.lab{font-weight:600;color:var(--ink-2);margin-top:10px}#people .pmset>.lab:empty{display:none}#people .pmset>.lab:first-child{margin-top:4px}}
 .wsnd{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.wsnd .sub2{flex-basis:100%}
 /* recent taps: the reader moves under the band on a phone */
@@ -159,7 +163,8 @@ table.t .tag{white-space:nowrap}table.t td.when{white-space:nowrap}table.t td.pi
 .band .set.access{grid-template-columns:max-content minmax(0,1fr)}
 /* the hero repeats reader 1's ring, which the Readers section already shows: on a phone keep only the live line */
 @media (max-width:600px){.hero-twin .twin>svg,.hero-twin .tw-cap,.hero-twin .tw-sub{display:none}.hero-twin .twin{margin:0}
-  .jump{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.jump::-webkit-scrollbar{display:none}
+  .jump{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:28px}.jump::-webkit-scrollbar{display:none}
+  .totop{display:flex}
   /* a shorter first screen: the problem chips repeat Needs attention (just below), and the six figures fit two
      compact rows, so the first section starts on the first screen */
   .status .pchip{display:none}.status:has(.pchip){display:none}
@@ -180,6 +185,7 @@ table.t .tag{white-space:nowrap}table.t td.when{white-space:nowrap}table.t td.pi
   /* room around switches so each keeps its whole touch area, and the problem links are full-size targets */
   #people .pmset{row-gap:10px}.nightv .tpair{margin:6px 0 8px}.rowhint{margin:2px 0 10px}
   .pl li b a{display:inline-flex;align-items:center;min-height:44px}
+  .psec .mh small a{display:inline-flex;align-items:center;min-height:44px}
 }
 </style></head><body>
 <div class="wrap">
@@ -191,13 +197,13 @@ table.t .tag{white-space:nowrap}table.t td.when{white-space:nowrap}table.t td.pi
 <nav class="jump" id="jump" aria-label="Sections"></nav>
 <div class="status" id="status"></div>
 <div class="kpis" id="kpis"></div>
-<p class="ronote" id="ro-note" hidden>You’re signed in as a household member: you can see who’s allowed and use the readers, bridges and band effects. Changing people, bands and access needs a Home Assistant administrator.</p>
+<p class="ronote" id="ro-note" hidden>You’re signed in as a household member. You can see who’s allowed and each band’s battery and last tap, test and adjust the readers and bridges, re-send the list and light up the bands. To add or change people, bands or access, ask a Home Assistant administrator.</p>
 
 <div class="sect" id="attn-wrap" hidden>
 <h2 class="sec" id="s-attn">Needs attention</h2>
 <div class="stack">
   <section class="job" id="j-unknown" hidden><h3>New bands to assign</h3><p class="sub2" style="margin:0">A band nobody owns yet, tapped on a reader. Pick who it's for (or add them) and give it a nickname.</p><div id="unknown"></div></section>
-  <section class="job" id="j-link" hidden data-mk="link"><h3>Link Bluetooth to a band</h3><p class="sub2" style="margin:0">A MagicBand+ is heard over Bluetooth and tapped over NFC; linking the two makes one band with both.</p><div id="link"></div></section>
+  <section class="job" id="j-link" hidden data-mk="link"><h3>Connect Bluetooth to a band</h3><p class="sub2" style="margin:0">A MagicBand+ is heard over Bluetooth and tapped over NFC; linking the two makes one band with both.</p><div id="link"></div></section>
   <section class="job" id="j-types" hidden><h3>Which kind of band?</h3><div id="types"></div></section>
   <section class="job" id="j-probs" hidden data-mk="probs"><h3>Readers and batteries</h3><div id="probs"></div></section>
 </div></div>
@@ -205,7 +211,7 @@ table.t .tag{white-space:nowrap}table.t td.when{white-space:nowrap}table.t td.pi
 <h2 class="sec adm" id="s-taps">Recent taps <small>newest first, 10 a page</small></h2>
 <section class="tc adm"><div id="hist"></div></section>
 
-<h2 class="sec" id="s-people">People and access <small>who the readers let in</small></h2>
+<h2 class="sec" id="s-people">People <small>who the readers let in, and their access</small></h2>
 <section class="tc adm" id="rules-card"><h3>Lockdown <small>only the people you choose get in</small></h3><div id="rules"></div><div class="msg" id="rules-msg"></div></section>
 <div id="enrol" class="adm"></div>
 <section class="tc"><div id="people"></div>
@@ -229,9 +235,11 @@ table.t .tag{white-space:nowrap}table.t td.when{white-space:nowrap}table.t td.pi
 <div class="bar" id="readers-bar"></div>
 <div class="grid" id="readers"></div>
 
-<h2 class="sec" id="s-bridges">Bridges and band effects <small>Bluetooth listeners; they also wake and light the bands</small></h2>
+<h2 class="sec" id="s-bridges">Bridges <small>Bluetooth listeners near the bands; each card has its own Wake and Ping</small></h2>
 <div class="grid" id="bridges"></div>
-<section class="tc"><h3>Send to every band in range <small>through the bridges; each bridge card has its own Wake and Ping</small></h3>
+
+<h2 class="sec" id="s-shows">Shows and effects <small>light up the bands, and the shows after a welcome</small></h2>
+<section class="tc"><h3>Send to every band in range <small>through the bridges</small></h3>
   <div class="btns" id="send"></div><div class="msg" id="send-msg"></div>
   <details class="more" id="sx"><summary>More: build your own</summary>
   <div class="set sx">
@@ -254,10 +262,11 @@ table.t .tag{white-space:nowrap}table.t td.when{white-space:nowrap}table.t td.pi
   </div>
   <div class="btns"><button class="btn pri" id="sx-go">Send</button><button class="btn" id="sx-stop">Stop</button></div><div class="msg" id="sx-msg"></div></details></section>
 
-<h2 class="sec adm" id="s-celeb">Celebrations and tap passport <small>holiday and birthday shows after a welcome, and everyone's taps and stamps</small></h2>
+<h3 class="grp adm" id="s-celeb">Celebrations <small>holiday and birthday shows after a welcome</small></h3>
 <section class="tc adm"><div id="celeb"></div><div class="msg" id="celeb-msg"></div></section>
 <h3 class="grp adm">Tap passport <small>taps, streaks and stamps for everyone who lives here</small></h3>
 <div class="grid adm" id="passport"></div>
+<button class="totop" id="totop" type="button" aria-label="Back to the top" title="Back to the top" hidden>↑</button>
 <footer>Read live from Home Assistant. Changes to people and bands reach the readers within a few seconds.</footer>
 </div>
 <script>/*COMMON*/</script>
@@ -400,7 +409,7 @@ function statusStrip(PR){ $('status').innerHTML=PR.length?PR.map(([c,t,go])=>`<a
 function probList(PR){ const L=PR.filter(x=>x[4]); $('j-probs').hidden=!L.length;
   $('probs').innerHTML=L.length?`<ul class="pl">${L.map(([c,t,go,todo])=>`<li class="${c}"><b><a href="#${go}" data-go="${go}">${esc(t)}</a></b><span class="sub2">${todo}</span></li>`).join('')}</ul>`+msgLine('probs'):'';
   return L.length; }
-function jumpNav(n){ const L=[...(n?[['s-attn','Needs attention',n]]:[]),...(ADMIN()?[['s-taps','Recent taps']]:[]),['s-people','People'],['s-bands','Bands'],['s-readers','Readers'],['s-bridges','Bridges'],...(ADMIN()?[['s-celeb','Celebrations']]:[])];
+function jumpNav(n){ const L=[...(n?[['s-attn','Needs attention',n]]:[]),...(ADMIN()?[['s-taps','Recent taps']]:[]),['s-people','People'],['s-bands','Bands'],['s-readers','Readers'],['s-bridges','Bridges'],['s-shows','Shows']];
   $('jump').innerHTML=L.map(([id,l,k])=>`<a class="${k?'w':''}" href="#${id}" data-go="${id}">${esc(l)}${k?` <b>${k}</b>`:''}</a>`).join(''); }
 // a household member: hide what only administrators can use, and switch off the admin-only controls left in
 // People and Bands (each says why); the readers, bridges and band effects stay usable
@@ -414,6 +423,9 @@ function goTo(id,focus){ const el=$(id); if(!el) return; let d=el.closest('detai
   el.scrollIntoView({behavior:'smooth',block:'start'}); el.classList.add('flash'); setTimeout(()=>{ const x=$(id); if(x) x.classList.remove('flash'); },1600);
   if(focus){ const f=el.querySelector('select,input'); if(f) f.focus({preventScroll:true}); } }
 document.addEventListener('click',ev=>{ const a=ev.target.closest&&ev.target.closest('[data-go]'); if(!a) return; ev.preventDefault(); goTo(a.dataset.go,a.hasAttribute('data-focus')); });
+// back to the top: shown once the page has scrolled more than a screen and a half (phones only, by the CSS)
+window.addEventListener('scroll',()=>{ const t=$('totop'); if(t) t.hidden=window.scrollY<window.innerHeight*1.5; },{passive:true});
+document.addEventListener('click',ev=>{ if(ev.target&&ev.target.id==='totop') window.scrollTo({top:0,behavior:'smooth'}); });
 
 function unknownJob(I,P,unk){ const lt=lastTapSensor(I), la=lt?A(lt):{};
   const last=lt&&!/unknown|unavailable/.test(S(lt).state)?`<p class="sub2" style="margin:8px 0 0">Last tap: <b>${esc(la.person||'unknown band')}</b>${la.band?' ('+esc(la.band)+')':''} on ${esc(la.reader||'a reader')}, ${esc(rel(S(lt).state))}${la.allowed===false?' <span class="tag no">turned away</span>':''}.</p>`:'';
@@ -424,7 +436,7 @@ function unknownJob(I,P,unk){ const lt=lastTapSensor(I), la=lt?A(lt):{};
     return `<div class="item" id="unk-${esc(slugId(id))}"><div class="t"><span>${esc(id)}</span><span class="sub2">${u.last_seen||u.first_seen?'tapped '+esc(rel(u.last_seen||u.first_seen)):''}${u.reader||u.last_reader?' on '+esc(u.reader||u.last_reader):''}${u.scans?' · '+(Number(u.scans)||0)+' taps':''}</span></div>
       <div class="form"><select data-u-person="${key}" aria-label="Whose band is ${esc(id)}?"><option value="">Whose band?</option>${personOptions(P)}<option value="__new">+ Someone new…</option></select>
       <input type="text" data-u-new="${key}" placeholder="Their name" aria-label="Their name" hidden><input type="text" data-u-label="${key}" placeholder="Nickname, e.g. Castle (optional)" aria-label="Nickname for this band (optional)">
-      <button class="btn pri" data-u-go="${key}" data-band="${esc(id)}"${BUSY[key]?' disabled':''}>Assign</button></div>${msgLine(key)}</div>`; }).join('')+msgLine('unk')+last;
+      <button class="btn pri" data-u-go="${key}" data-band="${esc(id)}"${BUSY[key]?' disabled':''}>Assign owner</button></div>${msgLine(key)}</div>`; }).join('')+msgLine('unk')+last;
   document.querySelectorAll('[data-u-person]').forEach(s=>s.onchange=()=>{ const k=s.dataset.uPerson; document.querySelector(`[data-u-new="${k}"]`).hidden=s.value!=='__new'; });
   document.querySelectorAll('[data-u-go]').forEach(b=>b.onclick=async()=>{ const k=b.dataset.uGo, band=b.dataset.band, sel=document.querySelector(`[data-u-person="${k}"]`).value,
       nw=document.querySelector(`[data-u-new="${k}"]`).value.trim(), label=document.querySelector(`[data-u-label="${k}"]`).value.trim();
@@ -462,7 +474,7 @@ function linkJob(I,B,P,BR){ const btOnly=((BT&&BT.bluetooth_bands)||[]).filter(b
     const guess=nfcOnly.find(x=>b.person&&x.person===b.person)||(nfcOnly.length===1?nfcOnly[0]:null);
     return `<div class="item"><div class="t"><span>${esc(b.name||b.id)}</span><span class="sub2">${b.nearby?'nearby · ':''}heard ${esc(rel(b.last_seen))}${b.heard_by?' by '+esc(b.heard_by):''}${b.battery!=null?' · battery '+esc(b.battery)+'%':''}</span></div>
       <div class="form"><select data-l-to="${key}" aria-label="Link ${esc(b.name||b.id)} to a band or person">${linkOptions(nfcOnly,P,guess)}</select>
-      <button class="btn pri" data-l-go="${key}" data-bt="${esc(b.id)}"${BUSY[key]?' disabled':''}>Link</button>${guess?`<span class="sub2">suggested: ${esc(guess.name)}</span>`:''}</div>${msgLine(key)}</div>`; }).join('')+waitP+msgLine('link');
+      <button class="btn pri" data-l-go="${key}" data-bt="${esc(b.id)}"${BUSY[key]?' disabled':''}>Connect Bluetooth</button>${guess?`<span class="sub2">suggested: ${esc(guess.name)}</span>`:''}</div>${msgLine(key)}</div>`; }).join('')+waitP+msgLine('link');
   document.querySelectorAll('[data-wakeall]').forEach(x=>x.onclick=()=>act(mb('send',{effect:'wake'},true),'wk','link','Wake sent through every bridge: bands nearby advertise for the next 15 s.'));
   document.querySelectorAll('[data-l-go]').forEach(b=>b.onclick=()=>{ const k=b.dataset.lGo, v=document.querySelector(`[data-l-to="${k}"]`).value;
     if(!v){ note(k,'bad','Pick the band or person first.'); return; }
@@ -516,20 +528,22 @@ function bandCard(b,P,nfcOnly){ { const s=b.s, nearOn=s.near&&S(s.near).state===
     const typeKnown=b.type==='plus'||b.type==='classic';
     return `<section class="tc band" id="band-${key}" data-mk="${key}"><div class="nh"><h3 class="bn">${esc(b.name)}</h3><span class="sub2">${s.near?`<span class="dot2 ${nearOn?'':'unk'}"></span>${nearOn?'nearby':'away'}`:classic?'standard MagicBand':''}</span></div>
       <dl class="kv"><dt>Owner</dt><dd>${esc(b.person||'nobody yet')}${b.label?' · '+esc(b.label):''}${t.allowed===false?' <span class="tag no">not allowed</span>':''}</dd>
-      <dt>NFC ID</dt><dd${b.nfc?' class="mono"':''}>${b.nfc?esc(b.nfc):'<span class="muted">not tapped yet (Bluetooth only)</span>'}</dd>
       <dt>Last tap</dt><dd>${s.tap?esc(rel(S(s.tap).state))+(t.reader?' · '+esc(t.reader):'')+(t.scans?' · '+(Number(t.scans)||0)+' taps':''):'<span class="muted">–</span>'}</dd>
-      ${classic?'':`<dt>Battery</dt><dd>${bat!=null?`<span class="bat"><i style="width:${Math.max(0,Math.min(100,bat))}%;background:${batC}"></i></span>${Math.round(bat)}%${spark(s.bat,b.name)}`:'<span class="muted">–</span>'}</dd>
-      <dt>Closest</dt><dd>${cl?esc(cl):hb&&!/unknown|unavailable/.test(hb)?esc(hb)+' <span class="muted">(last heard)</span>':b.hasBt?'<span class="muted">not heard lately</span>':'<span class="muted">no Bluetooth yet</span>'}${s.seen?' · '+esc(rel(S(s.seen).state)):''}</dd>
-      <dt>Bluetooth</dt><dd${b.btid?' class="mono"':''}>${b.btid?esc(b.btid):'<span class="muted">not linked</span>'}</dd>`}
+      ${classic?'':`<dt>Battery</dt><dd>${bat!=null?`<span class="bat"><i style="width:${Math.max(0,Math.min(100,bat))}%;background:${batC}"></i></span>${Math.round(bat)}%${spark(s.bat,b.name)}`:'<span class="muted">–</span>'}</dd>`}
       ${b.nfc?`<dt>Access</dt><dd>${esc(accessText(listBand(b.nfc)))}${pass?' <span class="muted">+ guest pass</span>':''}</dd>`:''}
       ${typeSel&&!typeKnown?`<dt>Type</dt><dd>${typeSel}</dd>`:''}</dl>
-      ${!classic&&Object.keys(by).length?`<div class="chips">${Object.entries(by).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`<span class="chip${best&&best[0]===k?' best':''}">${esc(k.replace(/^MagicBand Bridge BT /,'Bridge '))} <b>${esc(v)} dBm</b></span>`).join('')}</div>`:''}
-      ${b.nfc||b.btid?`<details class="more" data-k="${esc(b.d.id)}"><summary>Manage</summary>
+      <details class="more bdet" data-k="bd-${esc(b.d.id)}"><summary>Details <small>${esc([b.nfc?'NFC':'',b.btid?'Bluetooth':'',cl&&!classic?'closest '+cl:''].filter(Boolean).join(' · ')||'IDs')}</small></summary>
+      <dl class="kv"><dt>NFC ID</dt><dd${b.nfc?' class="mono"':''}>${b.nfc?esc(b.nfc):'<span class="muted">not tapped yet (Bluetooth only)</span>'}</dd>
+      ${classic?'':`<dt>Closest</dt><dd>${cl?esc(cl):hb&&!/unknown|unavailable/.test(hb)?esc(hb)+' <span class="muted">(last heard)</span>':b.hasBt?'<span class="muted">not heard lately</span>':'<span class="muted">no Bluetooth yet</span>'}${s.seen?' · '+esc(rel(S(s.seen).state)):''}</dd>
+      <dt>Bluetooth</dt><dd${b.btid?' class="mono"':''}>${b.btid?esc(b.btid):'<span class="muted">not linked</span>'}</dd>`}</dl>
+      ${!classic&&Object.keys(by).length?`<div class="chips">${Object.entries(by).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`<span class="chip${best&&best[0]===k?' best':''}">${esc(k.replace(/^MagicBand Bridge BT /,'Bridge '))} <b>${esc(v)} dBm</b></span>`).join('')}</div>`:''}</details>
+      ${b.nfc||b.btid?`<details class="more adm" data-k="${esc(b.d.id)}"><summary>Manage</summary>
         ${!b.nfc&&b.btid?`<div class="form"><select data-bl-to="${key}" aria-label="Link ${esc(b.name)} to a band or person">${linkOptions(nfcOnly||[],P,(nfcOnly||[]).find(x=>b.person&&x.person===b.person)||null)}</select><button class="btn sm pri" data-bl-go="${key}" data-bt="${esc(b.btid)}"${BUSY[key]?' disabled':''}>Link</button></div>
         <div class="btns"><button class="btn sm ${ARM['fb'+key]?'arm':''}" data-forget="${key}" data-bt="${esc(b.btid)}" title="Asks for a second tap">${ARM['fb'+key]?'Tap again to forget':'Forget this Bluetooth band'}</button></div>`:''}
-        ${b.nfc?`<div class="form"><label for="own-${key}">Owner</label><select id="own-${key}" data-own="${key}"><option value="">nobody</option>${personOptions(P,b.person)}</select><input type="text" data-lab="${key}" value="${esc(b.label||'')}" placeholder="Nickname" aria-label="Nickname for ${esc(b.name)}"><button class="btn sm" data-own-go="${key}" data-band="${esc(b.nfc)}">Save</button></div>`:''}
+        ${b.nfc?`<div class="form"><label for="own-${key}">Owner</label><select id="own-${key}" data-own="${key}"><option value="">nobody</option>${personOptions(P,b.person)}</select><input type="text" data-lab="${key}" value="${esc(b.label||'')}" placeholder="Nickname" aria-label="Nickname for ${esc(b.name)}"></div>`:''}
         ${typeSel&&typeKnown?`<div class="form"><span class="sub2">Type</span>${typeSel}</div>`:''}
         ${b.nfc?accessForm(key,b.nfc,listBand(b.nfc),pass?lp:null):''}
+        ${b.nfc?`<div class="btns"><button class="btn sm pri" data-own-go="${key}" data-band="${esc(b.nfc)}">Save</button><button class="btn sm ${ARM['ac'+key]?'arm':''}" data-acc-clear="${key}" data-band="${esc(b.nfc)}" title="Clears the hours, days and end date">${ARM['ac'+key]?'Tap again: allowed at any time':'Always allowed'}</button></div>`:''}
         <div class="btns">${b.btid&&b.nfc?`<button class="btn sm ${ARM['ub'+key]?'arm':''}" data-unlink="${key}" data-bt="${esc(b.btid)}">${ARM['ub'+key]?'Tap again to unlink':'Unlink Bluetooth'}</button>`:''}
           ${b.nfc?`<button class="btn sm ${ARM['rm'+key]?'arm':''}" data-remove="${key}" data-band="${esc(b.nfc)}">${ARM['rm'+key]?'Tap again to remove':'Remove band'}</button>`:''}</div>
         ${b.nfc?'<p class="sub2" style="margin:4px 0 0">Unlink and Remove ask for a second tap.</p>':''}</details>`:''}
@@ -546,15 +560,19 @@ function accessForm(key,nfc,lb,gp){ lb=lb||{}; const exp=lb.expires?new Date(lb.
   return `<h4 class="mh">This band’s own hours</h4>${gp?`<p class="sub2" style="margin:2px 0 0">${esc(gp.name)}’s guest pass also applies: ${esc(pb.length?pb.join(' · '):'no limits yet')}.</p>`:''}<div class="set access" style="margin-top:6px"><label for="af-${key}">Works from</label><span class="tpair"><input type="time" id="af-${key}" data-af="${key}" value="${esc(lb.access_from||'')}"> to <input type="time" data-au="${key}" value="${esc(lb.access_until||'')}" aria-label="Works until"></span>
     <span>On</span><span class="days" role="group" aria-label="Days it works">${DAYS.map(d=>`<label><input type="checkbox" data-ad="${key}" value="${d}"${(lb.access_days||[]).includes(d)?' checked':''}>${DAY_LABEL[d]}</label>`).join('')}</span>
     <label for="ax-${key}">Until</label><input type="datetime-local" id="ax-${key}" data-ax="${key}" value="${expV}"></div>
-    <div class="btns"><button class="btn sm" data-acc-go="${key}" data-band="${esc(nfc)}">Save access</button><button class="btn sm ${ARM['ac'+key]?'arm':''}" data-acc-clear="${key}" data-band="${esc(nfc)}" title="Clears the hours, days and end date">${ARM['ac'+key]?'Tap again: allowed at any time':'Always allowed'}</button></div>`; }
+`; }
 function wireBands(){
   document.querySelectorAll('[data-batt]').forEach(x=>x.onclick=()=>openBatt(x.dataset.batt,x.dataset.name));
-  document.querySelectorAll('[data-acc-go]').forEach(x=>x.onclick=()=>{ const k=x.dataset.accGo, q=a=>document.querySelector(`[${a}="${k}"]`);
-    const days=[...document.querySelectorAll(`[data-ad="${k}"]:checked`)].map(c=>c.value), ex=q('data-ax').value;
-    act(mb('set_band_access',{band:x.dataset.band,from:q('data-af').value||null,until:q('data-au').value||null,days:days.length?days:null,expires:ex?new Date(ex).toISOString():null}),k,k,'Saved. The readers follow within a minute.').then(load); });
+  // one Save per band: the owner and nickname, then its own hours (both only when they changed)
+  const accessOf=k=>{ const q=a=>document.querySelector(`[${a}="${k}"]`), days=[...document.querySelectorAll(`[data-ad="${k}"]:checked`)].map(c=>c.value), ex=q('data-ax').value;
+    return {from:q('data-af').value||null,until:q('data-au').value||null,days:days.length?days:null,expires:ex?new Date(ex).toISOString():null}; };
   document.querySelectorAll('[data-acc-clear]').forEach(x=>x.onclick=()=>{ const k=x.dataset.accClear; if(!armed('ac'+k)) return; act(mb('set_band_access',{band:x.dataset.band,clear:true}),k,k,'Always allowed.').then(load); });
-  document.querySelectorAll('[data-own-go]').forEach(x=>x.onclick=()=>{ const k=x.dataset.ownGo, band=x.dataset.band, who=document.querySelector(`[data-own="${k}"]`).value, label=document.querySelector(`[data-lab="${k}"]`).value.trim();
-    act(who?mb('assign_band',Object.assign({band,person:who},label?{label}:{})):mb('unassign_band',{band}),k,k,who?'Saved.':'Unassigned.'); });
+  document.querySelectorAll('[data-own-go]').forEach(x=>{ const k=x.dataset.ownGo, start=JSON.stringify(accessOf(k)), own=document.querySelector(`[data-own="${k}"]`), lab=document.querySelector(`[data-lab="${k}"]`), o0=own.value, l0=lab.value.trim();
+    x.onclick=()=>{ const band=x.dataset.band, who=own.value, label=lab.value.trim(), acc=accessOf(k), calls=[];
+      if(who!==o0||label!==l0) calls.push(()=>who?mb('assign_band',Object.assign({band,person:who},label?{label}:{})):mb('unassign_band',{band}));
+      if(JSON.stringify(acc)!==start) calls.push(()=>mb('set_band_access',Object.assign({band},acc)));
+      if(!calls.length){ note(k,'','Nothing to save: nothing changed.'); render(); return; }
+      act(calls.reduce((p,c)=>p.then(c),Promise.resolve()),k,k,who!==o0&&!who?'Unassigned.':'Saved. The readers follow within a minute.').then(load); }; });
   document.querySelectorAll('[data-unlink]').forEach(x=>x.onclick=()=>{ const k=x.dataset.unlink; if(!armed('ub'+k)) return; act(mb('unlink_bluetooth',{bluetooth_band:x.dataset.bt}),k,k,'Unlinked.'); });
   document.querySelectorAll('[data-remove]').forEach(x=>x.onclick=()=>{ const k=x.dataset.remove; if(!armed('rm'+k)) return; act(mb('remove_band',{band:x.dataset.band}),k,k,'Removed.'); });
   // a Bluetooth-only band: link it to an NFC band or a person, or forget it
@@ -573,14 +591,18 @@ function sendBar(){ const B=[['Green + buzz','green',{effect:'color',color:'gree
 function peopleTable(I,P){ const HP=haPeople(), RDS=H().devices().filter(d=>READER_MODEL.test(d.model||''));
   if(ENROL_ON&&!RDS.some(d=>d.id===ENROL_ON)) ENROL_ON='';
   const enrolOn=RDS.length?`<p class="sub2" style="margin:0 0 8px"><label>Enrol bands tapped on <select data-enrol-on>${RDS.length>1?`<option value=""${ENROL_ON?'':' selected'}>any reader</option>`:''}${RDS.map(d=>`<option value="${esc(d.id)}"${d.id===ENROL_ON||(!ENROL_ON&&RDS.length===1)?' selected':''}>${esc(dname(d))}</option>`).join('')}</select></label> — only bands nobody owns; the tap that enrols a band doesn't open anything.</p>`:'';
-  // one card per person (a row of fields on a wide screen, stacked on a phone), with the Access and Welcome fold-outs under it
+  // one short row per person (name and access, bands, last tap); everything to change is in one Settings fold
+  // (administrators only: a household member can't change people)
   $('people').innerHTML=P.length?enrolOn+`<div class="plist">${P.map((p,i)=>{ const key='p'+i, L=listPerson(p.name)||{}, n=esc(p.name);
     return `<div class="pc" id="person-${esc(slugId(p.name))}"><div class="pr"><div class="pc-n"><h3>${n}</h3>${accessSummary(p,L)}</div>
-      <div class="pc-ha"><label class="pc-l" for="ha-${key}">Home Assistant person</label><select id="ha-${key}" data-ha="${key}" data-p="${n}" aria-label="Home Assistant person for ${n}"><option value="">–</option>${HP.map(([e,hn])=>`<option value="${esc(e)}"${e===p.ha?' selected':''}>${esc(hn)}</option>`).join('')}</select></div>
       <div class="pc-b"><span class="pc-l">Bands</span>${p.bands.length}${p.bands.length?' <span class="sub2">'+esc(p.bands.map(b=>b.label||bandName(I,b.band)||b.band).join(', '))+'</span>':''}</div>
       <div class="pc-t"><span class="pc-l">Last tap</span>${esc(rel(p.last))}${p.last_reader&&!/unknown/.test(p.last)?' <span class="sub2">'+esc(p.last_reader)+'</span>':''}</div>
-      <div class="pc-a"><button class="btn sm" data-enrol="${n}" title="The next bands tapped that nobody owns become theirs">Enrol bands</button><button class="btn sm ${ARM['rp'+key]?'arm':''}" data-rmp="${key}" data-p="${n}" title="Asks for a second tap">${ARM['rp'+key]?'Tap again to remove '+n:'Remove'}</button></div></div>
-      <div class="pm">${personAccess(p,L,I,key)}${personWelcome(p.name,L,key)}</div></div>`; }).join('')}</div>`:'<p class="muted">Nobody added yet.</p>';
+      </div>
+      <details class="more adm ps" data-k="ps-${n}"><summary>Settings <small>access, welcome, birthday</small></summary>
+        <div class="set access pmset"><label class="lab" for="ha-${key}">Home Assistant person</label><span><select id="ha-${key}" data-ha="${key}" data-p="${n}" aria-label="Home Assistant person for ${n}"><option value="">–</option>${HP.map(([e,hn])=>`<option value="${esc(e)}"${e===p.ha?' selected':''}>${esc(hn)}</option>`).join('')}</select></span></div>
+        ${personAccess(p,L,I,key)}${personWelcome(p.name,L,key)}
+        <div class="btns"><button class="btn sm" data-enrol="${n}" title="The next bands tapped that nobody owns become theirs">Enrol bands</button><button class="btn sm ${ARM['rp'+key]?'arm':''}" data-rmp="${key}" data-p="${n}" title="Asks for a second tap">${ARM['rp'+key]?'Tap again to remove '+n:'Remove'}</button></div>
+      </details></div>`; }).join('')}</div>`:'<p class="muted">Nobody added yet.</p>';
   if(!$('addp').dataset.done){ $('addp').dataset.done=1;
     $('addp').innerHTML=`<label for="np-name">Add someone</label><input type="text" id="np-name" placeholder="Name"><select id="np-ha" aria-label="Their Home Assistant person (optional)"><option value="">Home Assistant person (optional)</option>${HP.map(([e,n])=>`<option value="${esc(e)}">${esc(n)}</option>`).join('')}</select><label class="sub2"><input type="checkbox" id="np-guest"> Guest</label><button class="btn" id="np-go">Add</button>`;
     $('np-go').onclick=()=>{ const n=$('np-name').value.trim(); if(!n){ $('people-msg').className='msg bad'; $('people-msg').textContent='Type a name.'; return; }
@@ -639,7 +661,7 @@ function accessSummary(p,L){ const bits=[], b=L.birthday;
 // "Access": allowed, lockdown and the guest pass (which covers every band they have)
 function personAccess(p,L,I,key){ const name=p.name, g=L.pass||{}, n=esc(name), k=key||'p';
   const own=(p.bands||[]).map(b=>{ const lb=listBand(b.band); return lb&&(lb.access_from||lb.access_until||(lb.access_days&&lb.access_days.length)||lb.expires)?(b.label||bandName(I,b.band)||b.band)+' '+accessText(lb):null; }).filter(Boolean);
-  return `<details class="more" data-k="pa-${n}"><summary>Access</summary><div class="set access pmset">
+  return `<section class="psec" data-k="pa-${n}"><h4 class="mh">Access</h4><div class="set access pmset">
     <label class="lab" for="al-${k}">Allowed</label><span>${swBtn(p.allowed,'Allowed: '+name,`data-allow="${n}"`,'','al-'+k)} <span class="sub2">when off, none of ${n}’s bands get in</span></span>
     <label class="lab" for="lx-${k}">Gets in during lockdown</label><span>${swBtn(!!L.lockdown_exempt,'Gets in during lockdown: '+name,`data-lx="${n}"`,'','lx-'+k)}</span>
     <label class="lab" for="gs-${k}">Guest</label><span>${swBtn(!!L.guest,'Guest: '+name,`data-guest="${n}"`,ARM['go'+name]?' arm':'','gs-'+k)}${ARM['go'+name]?' <span class="sub2" style="color:var(--bad)">Tap again to stop being a guest: the pass is dropped</span>':' <span class="sub2">a guest gets a pass with limits; turning it off takes a second tap</span>'}</span></div>
@@ -650,16 +672,16 @@ function personAccess(p,L,I,key){ const name=p.name, g=L.pass||{}, n=esc(name), 
     <label class="lab" for="gpf-${k}">Each day</label><span class="tpair"><input type="time" id="gpf-${k}" data-gp="from" data-p="${n}" value="${esc(g.access_from||'')}" aria-label="Each day from"> to <input type="time" data-gp="until" data-p="${n}" value="${esc(g.access_until||'')}" aria-label="Each day until"></span>
     <span class="lab">On</span><span class="days" role="group" aria-label="Days the pass works">${DAYS.map(d=>`<label><input type="checkbox" data-gday="${n}" value="${d}"${(g.days||[]).includes(d)?' checked':''}>${DAY_LABEL[d]}</label>`).join('')}</span>
     <span class="lab"></span><span><button class="btn sm ${ARM['gc'+name]?'arm':''}" data-gclear="${n}" title="Removes every limit on the pass (asks for a second tap)">${ARM['gc'+name]?'Tap again: no limits':'Clear the pass'}</button></span></div>`:''}
-  </details>`; }
+  </section>`; }
 // "Welcome and birthday": welcome colour and sound, birthday
 function personWelcome(name,L,key){ const [bm,bd]=(L.birthday||'-').split('-'), n=esc(name), pid=esc(L.id||''), snd=L.welcome_sound, up=!!(H().sound&&L.id), k=key||'p';
-  return `<details class="more" data-k="pw-${n}"><summary>Welcome and birthday</summary><div class="set access pmset">
+  return `<section class="psec" data-k="pw-${n}"><h4 class="mh">Welcome and birthday <small><a href="#s-celeb" data-go="s-celeb">the celebration shows</a></small></h4><div class="set access pmset">
     <label class="lab" for="wc-${k}">Welcome colour</label><span><select id="wc-${k}" data-wc="${n}" aria-label="Welcome colour for ${n}"><option value="">Reader's colour</option>${COLOURS().map(c=>`<option${c===L.welcome_colour?' selected':''}>${esc(c)}</option>`).join('')}</select> <span class="sub2">on the ring and on their MagicBand+</span></span>
     <span class="lab">Welcome sound</span><span class="wsnd">${snd?`<b>${esc(snd)}</b> <button class="btn sm" data-snd-play="${pid}">Play here</button><button class="btn sm" data-snd-reader="${n}">Play on readers</button><button class="btn sm ${ARM['snd'+(L.id||'')]?'arm':''}" data-snd-rm="${pid}" data-p="${n}" title="Asks for a second tap">${ARM['snd'+(L.id||'')]?'Tap again to remove':'Remove'}</button>`:'<span class="sub2" style="flex-basis:auto">None: the reader’s tap-in sound</span>'}
       ${up?`<button type="button" class="btn sm" data-snd-up="${pid}" aria-label="${snd?'Replace':'Upload'} the welcome sound for ${n}">${snd?'Replace':'Upload'}…</button><input type="file" accept="audio/mpeg,audio/wav,audio/x-wav,audio/flac,audio/ogg,.mp3,.wav,.flac,.ogg" data-snd-file="${pid}" data-p="${n}" hidden tabindex="-1" aria-hidden="true">`:'<span class="sub2">Upload it from the MagicbHAnds page in Home Assistant.</span>'}
       <span class="sub2">Plays on the reader instead of its tap-in sound when ${n} is welcomed (MP3, WAV, FLAC or Ogg, up to 2 MB; a few seconds is best). The reader’s Sound and Sound at night settings still apply.</span></span>
     <label class="lab" for="bm-${k}">Birthday</label><span><select id="bm-${k}" data-bm="${n}" aria-label="Birthday month for ${n}"><option value="">Month</option>${MONTHS.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}"${+bm===i+1?' selected':''}>${m}</option>`).join('')}</select> <select data-bd="${n}" aria-label="Birthday day for ${n}"><option value="">Day</option>${Array.from({length:31},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}"${+bd===i+1?' selected':''}>${i+1}</option>`).join('')}</select> <span class="sub2">the Birthday show plays after their welcome that day</span></span>
-  </div></details>`; }
+  </div></section>`; }
 
 // ───────── lockdown, celebrations and the passport (house settings) ─────────
 const tgS=(k,C,label)=>swBtn(!!C[k],label||k,`data-stg="${k}"`,'','st-'+k);

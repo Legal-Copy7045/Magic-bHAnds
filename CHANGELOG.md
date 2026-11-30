@@ -3,6 +3,43 @@
 All notable changes to MagicbHAnds. The bridge firmware, reader firmware and
 Home Assistant integration share one version number.
 
+## [0.10.44] - 2026-11-30
+
+### Changed
+- **A simpler page for household members**: people and bands are read-only
+  rows (owner, battery, last tap, access); the Manage and Settings fold-outs
+  that change them are hidden instead of greyed out, and the note at the top
+  says what they can do and to ask a Home Assistant administrator for the
+  rest.
+- **A shorter page, especially on a phone**: each band card shows owner,
+  last tap, battery and access, with the IDs, closest bridge and signal in a
+  **Details** fold-out; each person is one short row with a single
+  **Settings** fold-out; on a phone the jump chips fade at the edge to show
+  there are more, and a **↑** button returns to the top.
+- **One place for each job**: **Shows and effects** holds Send to every band
+  and the Celebrations (the Bridges section has only the bridges); a band's
+  Manage has one **Save** for owner, nickname and hours; Needs attention says
+  **Assign owner** and **Connect Bluetooth**; while the page is in the
+  sidebar, Configure leads with Settings and keeps people and bands one level
+  down. Section headings match the jump chips.
+
+### Fixed
+- **A full-power test can't pass by mistake**: if a tap, the idle glow or a
+  show takes over the ring during a step, the test stops and leaves the
+  budget as it was ("Stopped: the ring was used during the test").
+- **A late Ring picture no longer overwrites taps** recorded after a reload of
+  the integration.
+- Band IDs reach Home Assistant's log only shortened (the last 5
+  characters), and raw Bluetooth advertisements only at debug level.
+- Buttons that ask for a second tap go back to their own label when the
+  4-second window ends.
+- Configure's **Add a person** screen is titled to match, and a band's
+  label is called **Nickname** everywhere.
+- CI: updates to the actions that build or publish the firmware and the
+  update site now wait for review like the signing actions; the update site
+  waits for the private-terms check like the GitHub Release; a change to the
+  installer page or its icon now runs the build check.
+
 ## [0.10.43] - 2026-11-29
 
 ### Fixed

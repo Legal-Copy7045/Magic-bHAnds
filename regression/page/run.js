@@ -113,16 +113,16 @@ scenario('desk-structure', { width: 1400 }, async ({ p, f, errs }) => {
       rules: !!document.querySelector('#rules [data-stg="lockdown"]'), celeb: !!document.querySelector('#celeb [data-stg="holiday_shows"]'), live: $('lstatus').textContent }));
     return [r.kpis === 6 && r.taps === 10 && r.people === 4 && r.bands === 7 && r.readers === 2 && r.bridges === 2 && r.send === 12 && r.pass === 3 && r.rules && r.celeb && /Live from Home Assistant/.test(r.live), r];
   }, await fullShot(p, f, 'desk-closed'));
-  await chk('PAGE-002', F.nav, 'Sections in order: Needs attention, Recent taps, People, Bands, Readers, Bridges, Celebrations', async () => {
+  await chk('PAGE-002', F.nav, 'Sections in order: Needs attention, Recent taps, People, Bands, Readers, Bridges, Shows and effects', async () => {
     const r = await f.evaluate(() => [...document.querySelectorAll('h2.sec')].map(h => h.id));
-    return [JSON.stringify(r) === JSON.stringify(['s-attn', 's-taps', 's-people', 's-bands', 's-readers', 's-bridges', 's-celeb']), r]; });
+    return [JSON.stringify(r) === JSON.stringify(['s-attn', 's-taps', 's-people', 's-bands', 's-readers', 's-bridges', 's-shows']), r]; });
   await chk('PAGE-003', F.nav, 'Seven jump chips (Needs attention first, with its count), sticky', async () => {
     const j = await f.evaluate(() => [...document.querySelectorAll('#jump a')].map(a => a.textContent + '>' + a.dataset.go)); const st = await f.evaluate(() => getComputedStyle($('jump')).position);
-    return [j.length === 7 && /Needs attention \d+/.test(j[0]) && st === 'sticky', { j, st }]; });
+    return [j.length === 7 && /Needs attention \d+/.test(j[0]) && st === 'sticky' && j[6] === 'Shows>s-shows', { j, st }]; });
   await chk('PAGE-004', F.nav, 'A jump chip scrolls to its section in place (the srcdoc frame does not navigate)', async () => {
     const y = await f.evaluate(async () => { document.querySelector('#jump a[data-go="s-readers"]').click(); await __w(900); return [Math.round($('s-readers').getBoundingClientRect().top), location.href]; });
     return [y[0] >= 0 && y[0] < 120 && /srcdoc/.test(y[1]), y]; });
-  await chk('PAGE-005', F.nav, 'The People KPI jumps to People and access', async () => {
+  await chk('PAGE-005', F.nav, 'The People KPI jumps to People', async () => {
     const k = await f.evaluate(async () => { window.scrollTo(0, 0); document.querySelector('#kpis a.kpi[data-go="s-people"]').click(); await __w(900); return Math.round($('s-people').getBoundingClientRect().top); });
     return [k >= 0 && k < 120, k]; });
   const st = await f.evaluate(() => ({ st: [...document.querySelectorAll('#status .pchip')].map(x => x.textContent.trim()), pr: $('probs').textContent, hidden: $('attn-wrap').hidden,
@@ -157,10 +157,12 @@ scenario('desk-structure', { width: 1400 }, async ({ p, f, errs }) => {
     return [r.top >= 0 && r.top < 200 && r.focus, r]; });
   // people
   const pr = await f.evaluate(() => { const sums = [...document.querySelectorAll('#people details.more summary')].map(s => s.textContent); const rows = [...document.querySelectorAll('#people .pc .pr')].map(t => t.querySelector('.pc-n').textContent);
-    const sam = [...document.querySelectorAll('#people .pc .pm')][3]; return { sums: [...new Set(sums)], rows, wcIn: !!document.querySelector('#people .pc .pm [data-wc]'), wcRow: !!document.querySelector('#people .pc .pr [data-wc]'),
-      allowIn: !!document.querySelector('#people .pc .pm details [data-allow]'), samPass: /Sam’s guest pass \(all their bands\)/.test(sam.textContent), samOwn: /own hours also apply: Dog walker 07:00–19:00/.test(sam.textContent) }; });
-  await chk('PAGE-015', F.people, 'Each person has two fold-outs: Access, Welcome and birthday', async () => [JSON.stringify(pr.sums) === '["Access","Welcome and birthday"]', pr.sums]);
-  await chk('PAGE-016', F.people, 'Welcome colour and Allowed live in the fold-outs, not the row', async () => [pr.wcIn && !pr.wcRow && pr.allowIn, pr]);
+    const sam = [...document.querySelectorAll('#people .pc details.ps')][3]; return { sums: [...new Set(sums)], rows, wcIn: !!document.querySelector('#people .pc details.ps [data-wc]'), wcRow: !!document.querySelector('#people .pc .pr [data-wc]'),
+      per: [...document.querySelectorAll('#people .pc')].map(c => c.querySelectorAll('details').length), heads: [...new Set([...document.querySelectorAll('#people .pc details.ps section.psec > h4.mh:first-child')].map(h => h.firstChild.textContent.trim()))],
+      allowIn: !!document.querySelector('#people .pc details.ps [data-allow]'), samPass: /Sam’s guest pass \(all their bands\)/.test(sam.textContent), samOwn: /own hours also apply: Dog walker 07:00–19:00/.test(sam.textContent) }; });
+  await chk('PAGE-015', F.people, 'Each person is one short row with a single Settings fold-out (Access, Welcome and birthday inside, as headings)', async () =>
+    [JSON.stringify(pr.sums) === '["Settings access, welcome, birthday"]' && pr.per.every(n => n === 1) && JSON.stringify(pr.heads) === '["Access","Welcome and birthday"]', pr]);
+  await chk('PAGE-016', F.people, 'Welcome colour and Allowed live in the Settings fold-out, not the row', async () => [pr.wcIn && !pr.wcRow && pr.allowIn, pr]);
   await chk('PAGE-017', F.guest, 'Access summary: “Guest · Mo We Fr 11:00–14:00 · 12 uses left · until … · not now”', async () => [pr.rows.some(t => /Guest · Mo We Fr 11:00–14:00 · 12 uses left · until .* · not now/.test(t)), pr.rows]);
   await chk('PAGE-018', F.guest, 'A guest pass names the band’s own hours that also apply', async () => [pr.samPass && pr.samOwn, pr]);
   await chk('PAGE-019', F.guest, 'A band’s own hours name the owner’s guest pass that also applies', async () => {
@@ -175,8 +177,20 @@ scenario('desk-structure', { width: 1400 }, async ({ p, f, errs }) => {
   await chk('PAGE-022', F.bands, 'Band type in the body only while unknown, else under Manage', async () => [bd.oldType && !bd.mType && bd.mManage, bd]);
   await chk('PAGE-023', F.bands, 'Caption “7 bands” and the “Search bands” box', async () => [bd.cap === '7 bands' && bd.ph === 'Search bands', bd]);
   await chk('PAGE-024', F.bands, 'Owner, then name: bands nobody owns sort last', async () => {
-    const r = await f.evaluate(() => { $('b-sort').value = 'person'; $('b-sort').onchange(); return [...document.querySelectorAll('#bands section.band dl dd:first-of-type')].map(d => d.textContent.split(' ·')[0]); });
+    const r = await f.evaluate(() => { $('b-sort').value = 'person'; $('b-sort').onchange(); return [...document.querySelectorAll('#bands section.band > dl dd:first-of-type')].map(d => d.textContent.split(' ·')[0]); });
     return [r[r.length - 1].startsWith('nobody') && !r[0].startsWith('nobody'), r]; });
+  await chk('PAGE-195', F.bands, 'A band card shows owner, last tap, battery and access; the NFC and Bluetooth IDs, closest bridge and signal sit in a Details fold-out', async () => {
+    const r = await f.evaluate(() => { const c = __band("Morgan's MagicBand+"); const top = [...c.querySelectorAll(':scope > dl dt')].map(x => x.textContent), d = c.querySelector('details.bdet');
+      return { top, det: d ? [...d.querySelectorAll('dl dt')].map(x => x.textContent) : [], chips: d ? d.querySelectorAll('.chip').length : 0, outside: c.querySelectorAll(':scope > .chips').length, sum: d && d.querySelector('summary').textContent }; });
+    return [JSON.stringify(r.top) === '["Owner","Last tap","Battery","Access"]' && ['NFC ID', 'Closest', 'Bluetooth'].every(x => r.det.includes(x)) && !r.outside, r]; });
+  await chk('PAGE-197', F.send, 'Shows and effects holds Send to every band and the Celebrations; the Bridges section holds only the bridges', async () => {
+    const r = await f.evaluate(() => { const after = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+      return { send: after($('s-shows'), $('send')), celeb: after($('s-shows'), $('s-celeb')) && after($('send'), $('s-celeb')), bridgesFirst: after($('s-bridges'), $('bridges')) && after($('bridges'), $('s-shows')),
+        heads: ['s-people', 's-bridges', 's-shows'].map(id => $(id).firstChild.textContent.trim()) }; });
+    return [r.send && r.celeb && r.bridgesFirst && JSON.stringify(r.heads) === '["People","Bridges","Shows and effects"]', r]; });
+  await chk('PAGE-198', F.unknown, 'Needs attention says what each button does: “Assign owner” for a new band, “Connect Bluetooth” for a band heard over Bluetooth', async () => {
+    const r = await f.evaluate(() => ({ assign: [...document.querySelectorAll('#unknown [data-u-go]')].map(b => b.textContent), link: [...document.querySelectorAll('#link [data-l-go]')].map(b => b.textContent) }));
+    return [r.assign.length && r.assign.every(t => t === 'Assign owner') && r.link.every(t => t === 'Connect Bluetooth'), r]; });
   await chk('PAGE-025', F.bands, 'Group by Battery: Low, Good, No battery reading, in that order', async () => {
     const r = await f.evaluate(() => { $('b-group').value = 'battery'; $('b-group').onchange(); const g = [...document.querySelectorAll('#bands h3.grp')].map(h => h.firstChild.textContent.trim()); $('b-group').value = 'none'; $('b-group').onchange(); return g; });
     return [JSON.stringify(r) === JSON.stringify(['Low (20% or less)', 'Good (over 50%)', 'No battery reading']), r]; });
@@ -362,9 +376,9 @@ scenario('desk-actions', { width: 1400 }, async ({ p, f, errs }) => {
 
 // ── 3. desktop: controls, services, accessibility, twin (probe5 desktop + new) ──
 scenario('desk-controls', { width: 1400 }, async ({ p, f, errs }) => {
-  await chk('PAGE-067', F.layout, 'Desktop: a person is one row of fields (5 columns)', async () => {
+  await chk('PAGE-067', F.layout, 'Desktop: a person is one short row (name and access, bands, last tap: 3 columns)', async () => {
     const r = await f.evaluate(() => { const pr = document.querySelector('#people .pc .pr'), kids = [...pr.children].map(c => Math.round(c.getBoundingClientRect().top)); return { cols: getComputedStyle(pr).gridTemplateColumns.split(' ').length, tops: kids }; });
-    return [r.cols === 5 && Math.max(...r.tops) - Math.min(...r.tops) <= 16, r]; });
+    return [r.cols === 3 && Math.max(...r.tops) - Math.min(...r.tops) <= 16, r]; });
   await chk('PAGE-068', F.twin, 'Desktop: the header shows reader 1’s ring live', async () => [await f.evaluate(() => getComputedStyle(document.querySelector('#hero-twin svg')).display !== 'none' && /Front|Live/.test($('hero-twin').textContent))]);
   const tgl = await f.evaluate(() => { const T = [...document.querySelectorAll('.tg')]; const bad = T.filter(t => t.getAttribute('role') !== 'switch' || t.getAttribute('aria-checked') !== String(t.classList.contains('on')));
     const labs = T.map(t => t.getAttribute('aria-label')); const off = document.querySelector('.tg:not(.on)'), col = getComputedStyle(off).boxShadow.match(/rgba?\([^)]*\)/)[0];
@@ -480,14 +494,16 @@ scenario('desk-controls', { width: 1400 }, async ({ p, f, errs }) => {
   await chk('PAGE-094', F.bands, 'Which kind of band?: the unknown band gets MagicBand+ / Standard buttons that set its Band type', async () => {
     const r = await f.evaluate(async () => { const b = document.querySelector('#types [data-opt="classic"]'); if (!b) return null; const txt = $('types').textContent.slice(0, 120), n0 = __C(); b.click(); await __w(200); return { txt, call: (__since(n0).find(c => c[2] === 'select_option') || [])[3] }; });
     return [r && /Old band/.test(r.txt) && r.call && r.call.entity_id === 'select.old_band_band_type' && r.call.option === 'classic', r]; });
-  await chk('PAGE-095', F.bands, 'Manage: Owner + nickname Save calls assign_band; owner “nobody” calls unassign_band; Save access sends the hours and days', async () => {
-    const r = await f.evaluate(async () => { const c = __band('Dog walker'); c.querySelector('details').open = true; const k = c.querySelector('[data-own-go]').dataset.ownGo; const n0 = __C();
+  await chk('PAGE-095', F.bands, 'Manage has one Save: owner + nickname call assign_band, owner “nobody” calls unassign_band, changed hours and days call set_band_access; nothing changed sends nothing', async () => {
+    const r = await f.evaluate(async () => { const c = __band('Dog walker'); c.querySelectorAll('details').forEach(d => d.open = true); const k = c.querySelector('[data-own-go]').dataset.ownGo; const n0 = __C();
       c.querySelector(`[data-own="${k}"]`).value = 'Casey'; c.querySelector(`[data-lab="${k}"]`).value = 'Walker'; c.querySelector('[data-own-go]').click(); await __w(200);
       const c2 = __band('Dog walker'); c2.querySelector(`[data-own="${k}"]`).value = ''; c2.querySelector('[data-own-go]').click(); await __w(200);
-      const c3 = __band('Dog walker'); c3.querySelector(`[data-af="${k}"]`).value = '08:00'; c3.querySelectorAll(`[data-ad="${k}"]`)[5].checked = true; c3.querySelector('[data-acc-go]').click(); await __w(300);
-      return __since(n0).filter(c => c[0] === 'ws' && c[1] === 'call_service').map(c => [c[3], c[4]]); });
-    const a = r.find(c => c[0] === 'assign_band'), u = r.find(c => c[0] === 'unassign_band'), s = r.find(c => c[0] === 'set_band_access');
-    return [a && a[1].person === 'Casey' && a[1].label === 'Walker' && u && u[1].band === '04-4D-5E-6F-70-81-06' && s && s[1].from === '08:00' && s[1].until === '19:00' && s[1].days.includes('sat'), r]; });
+      const c3 = __band('Dog walker'); c3.querySelectorAll('details').forEach(d => d.open = true); c3.querySelector(`[data-af="${k}"]`).value = '08:00'; c3.querySelectorAll(`[data-ad="${k}"]`)[5].checked = true; c3.querySelector('[data-own-go]').click(); await __w(300);
+      const SAVES = /^(assign_band|unassign_band|set_band_access)$/, saves = () => __since(n0).filter(c => c[0] === 'ws' && c[1] === 'call_service' && SAVES.test(c[3])).length;
+      const before = saves(); const c4 = __band('Dog walker'); c4.querySelectorAll('details').forEach(d => d.open = true); c4.querySelector('[data-own-go]').click(); await __w(200);
+      const calls = __since(n0).filter(c => c[0] === 'ws' && c[1] === 'call_service').map(c => [c[3], c[4]]); return { calls: calls.filter(c => SAVES.test(c[0])), none: saves() === before, saveAccess: !!document.querySelector('[data-acc-go]') }; });
+    const a = r.calls.find(c => c[0] === 'assign_band'), u = r.calls.find(c => c[0] === 'unassign_band'), s = r.calls.find(c => c[0] === 'set_band_access');
+    return [a && a[1].person === 'Casey' && a[1].label === 'Walker' && u && u[1].band === '04-4D-5E-6F-70-81-06' && s && s[1].from === '08:00' && s[1].until === '19:00' && s[1].days.includes('sat') && r.none && !r.saveAccess, r]; });
   await chk('PAGE-096', F.people, 'People: Enrol bands calls enrol (5 min, chosen reader); the enrol reader list has “any reader” plus both readers', async () => {
     const r = await f.evaluate(async () => { const s = document.querySelector('[data-enrol-on]'), opts = [...s.options].map(o => o.textContent); s.value = 'dev_r2'; s.onchange(); const n0 = __C(); document.querySelector('[data-enrol="Casey"]').click(); await __w(300);
       return { opts, call: (__since(n0).find(c => c[3] === 'enrol') || [])[4], msg: $('people-msg').textContent }; });
@@ -579,6 +595,16 @@ scenario('reader-first', { width: 1400, opts: { readerFirst: true } }, async ({ 
 // ── 5. phone, touch (probe5) ──
 scenario('phone-touch', { width: 390, touch: true }, async ({ p, f, errs }) => {
   await chk('PAGE-115', F.touch, 'Touch emulation: the page sees a coarse pointer', async () => [await f.evaluate(() => matchMedia('(pointer:coarse)').matches)]);
+  await chk('PAGE-196', F.nav, 'Phone: the jump chips fade at the edge they scroll past, and a back-to-top button appears after scrolling down and returns to the top', async () => {
+    const r = await f.evaluate(async () => { const t = $('totop'), mask = getComputedStyle($('jump')).maskImage || getComputedStyle($('jump')).webkitMaskImage;
+      // the test frame is as tall as the page (Home Assistant's scrolls inside the frame), so the scroll position is simulated
+      const own = Object.getOwnPropertyDescriptor(window, 'scrollY');
+      const setY = y => { Object.defineProperty(window, 'scrollY', { value: y, configurable: true }); window.dispatchEvent(new Event('scroll')); };
+      setY(0); await __w(50); const atTop = t.hidden; setY(innerHeight * 3); await __w(50); const shown = !t.hidden && getComputedStyle(t).display !== 'none';
+      const box = t.getBoundingClientRect(); let went = null; const orig = window.scrollTo; window.scrollTo = o => { went = o; }; t.click(); window.scrollTo = orig; setY(0);
+      if (own) Object.defineProperty(window, 'scrollY', own); else delete window.scrollY; window.dispatchEvent(new Event('scroll'));
+      return { atTop, shown, size: [Math.round(box.width), Math.round(box.height)], went, mask: /gradient/.test(mask || ''), page: document.documentElement.scrollHeight }; });
+    return [r.atTop && r.shown && r.size[0] >= 44 && r.size[1] >= 44 && r.went && r.went.top === 0 && r.mask, r]; });
   await f.evaluate(() => window.__openAll()); await p.waitForTimeout(300);
   const pc = await f.evaluate(() => ({ tables: document.querySelectorAll('#people table').length, cards: document.querySelectorAll('#people .pc').length, over: window.__over($('people')),
     scroll: [...document.querySelectorAll('#people *')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible').map(e => e.className).slice(0, 5),
@@ -805,6 +831,13 @@ scenario('household-member', { width: 1400, opts: { admin: false, history: false
     [!r.hidden.length && !r.chips.includes('Recent taps') && !r.chips.includes('Celebrations') && r.chips.includes('People'), r]);
   await chk('PAGE-190', F.member, 'Household member: People and Bands controls are switched off with “Only a Home Assistant administrator can change this”; reader settings stay usable; New bands and linking jobs are hidden', async () =>
     [!r.enabled.length && /administrator/.test(r.why || '') && r.readers > 0 && !r.jobs.length, r]);
+  const m2 = await f.evaluate(() => ({
+    folds: [...document.querySelectorAll('#people details.ps,#bands details.more:not(.bdet)')].filter(d => d.offsetParent !== null).length,
+    details: [...document.querySelectorAll('#bands details.bdet')].filter(d => d.offsetParent !== null).length,
+    ask: /ask a Home Assistant administrator/.test($('ro-note').textContent), chips: [...document.querySelectorAll('#jump a')].map(a => a.textContent.trim()),
+    send: !!$('send').offsetParent && $('send').querySelectorAll('button').length }));
+  await chk('PAGE-194', F.member, 'Household member: no Manage or Settings fold-outs to change people and bands (only read-only rows and band Details), the note says to ask a Home Assistant administrator, and Shows (sending to the bands) is still there', async () =>
+    [m2.folds === 0 && m2.details > 0 && m2.ask && m2.chips.includes('Shows') && m2.send === 12, m2]);
   await chk('PAGE-191', F.member, 'Household member: the page doesn’t ask Home Assistant for the administrators-only lists and history (no Unauthorized errors)', async () => [r.adminCalls === 0 && !errs.length, { calls: r.adminCalls, errs }]);
 });
 

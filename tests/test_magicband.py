@@ -139,6 +139,8 @@ async def test_options_flow_assigns_new_band_to_new_person(hass, setup_integrati
 
     result = await hass.config_entries.options.async_init(setup_integration.entry_id)
     assert result["type"] is FlowResultType.MENU
+    assert result["menu_options"] == ["settings", "people_and_bands"]  # the page in the sidebar manages people and bands
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "people_and_bands"})
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "assign_band"})
     assert result["type"] is FlowResultType.FORM and result["step_id"] == "assign_band"
 
@@ -163,6 +165,7 @@ async def test_options_flow_edit_person_links_ha_user(hass, setup_integration) -
     morgan = _registry(setup_integration).find_person("Morgan")
 
     result = await hass.config_entries.options.async_init(setup_integration.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "people_and_bands"})
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "edit_person"})
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"person": morgan.id})
     assert result["step_id"] == "edit_person_details"
@@ -198,3 +201,11 @@ async def test_removing_person_unassigns_bands(hass, setup_integration) -> None:
     registry = _registry(setup_integration)
     assert registry.get_band(NANA_BAND).person_id is None
     assert not registry.band_allowed(NANA_BAND)
+
+
+async def test_configure_without_the_sidebar_page_keeps_people_and_bands_on_top(hass, setup_integration) -> None:
+    hass.config_entries.async_update_entry(setup_integration, options={**setup_integration.options, "show_in_sidebar": False})
+    await hass.async_block_till_done()
+    result = await hass.config_entries.options.async_init(setup_integration.entry_id)
+    assert result["menu_options"] == ["assign_band", "add_person", "edit_person", "link_bluetooth", "remove_band",
+                                      "remove_person", "settings"]

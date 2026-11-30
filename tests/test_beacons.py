@@ -562,6 +562,7 @@ async def test_removing_the_nfc_band_unlinks_its_bluetooth_band(
     else:
         entry = hass.config_entries.async_entries(DOMAIN)[0]
         result = await hass.config_entries.options.async_init(entry.entry_id)
+        result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "people_and_bands"})
         result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "remove_band"})
         result = await hass.config_entries.options.async_configure(result["flow_id"], {"band": tag})
         assert result["type"] is FlowResultType.CREATE_ENTRY

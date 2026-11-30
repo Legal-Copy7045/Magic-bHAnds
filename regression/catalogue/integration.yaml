@@ -311,3 +311,8 @@
   docs: docs/security.md
   match:
   - '^[a-z]+:(INT\-246) '
+- feature: 'Configure leads with Settings while the page is in the sidebar (people and bands one level down); band IDs reach the log only shortened; a late camera picture never overwrites a reloaded history'
+  since: 0.10.44
+  docs: docs/integration.md
+  match:
+  - '^[a-z]+:(INT\-249|INT\-250|INT\-251) '
