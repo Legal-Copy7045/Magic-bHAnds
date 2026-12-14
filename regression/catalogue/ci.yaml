@@ -97,3 +97,8 @@
   docs: README.md
   match:
   - '^[a-z]+:(CI\-063|CI\-064|CI\-065) '
+- feature: "Board v2 KiCad files carry no IDs with long digit runs (fix_ids.py in every board build), so a random ID can't match a private term on main"
+  since: 0.10.46
+  docs: hardware/reader-board-v2/README.md
+  match:
+  - '^[a-z]+:(CI\-067) '
