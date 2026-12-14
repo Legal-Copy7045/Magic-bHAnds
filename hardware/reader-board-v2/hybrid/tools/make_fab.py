@@ -80,7 +80,8 @@ NOTES = {
     "D1": "Polarised: cathode to pad 1", "D2": "Unidirectional TVS: cathode (band) to pad 1",
     "D3": "Polarised: cathode (band) to pad 1", "F1": "No substitute: must be the 16 V version (/16)",
     "J1": "No substitute. Overhangs the board edge 0.5 mm by design; solder the 4 shell tabs",
-    "XJ1": "Any 1x22 2.54 mm female header, 8.5 mm tall; square pad = pin 1", "XJ3": "Any 1x22 2.54 mm female header, 8.5 mm tall",
+    "XJ1": "Any 1x22 2.54 mm female header, 8.5 mm tall; square pad = pin 1",
+    "XJ3": "Any 1x22 2.54 mm female header, 8.5 mm tall; square pad = pin 1",
     "U7": "Exposed pad is GND, must be soldered", "C5": "Polarised: minus stripe away from pad 1",
     "J3": "Wire-entry openings face the board edge", "J2": "Vertical, plugs in from above; pin 1 by the triangle", "J4": "Vertical, plugs in from above; pin 1 by the triangle",
 }
@@ -103,7 +104,10 @@ def main(pcb: Path, out: Path, headers: bool = True) -> None:
         y = -pcbnew.ToMM(pos.y)
         rows.append((ref, x, y, fp.GetOrientationDegrees()))
         p = info[ref]
-        groups[(p["value"], p["fp"].split(":")[1], p["mpn"], p["lcsc"])].append(ref)
+        # One BOM line per LCSC part: JLCPCB warns when two lines match the same part (XJ1 and XJ3 have
+        # different values, "DevKitC-1 J1" and "J3", but are the same socket).
+        value = "1x22 female header" if ref in HEADERS else p["value"]
+        groups[(value, p["fp"].split(":")[1], p["mpn"], p["lcsc"])].append(ref)
     for name, extra, shift in (("cpl.csv", JLC_ROTATION, JLC_OFFSET), ("cpl-kicad.csv", {}, {})):
         with open(out / name, "w", newline="") as f:
             w = csv.writer(f)
@@ -124,7 +128,7 @@ def main(pcb: Path, out: Path, headers: bool = True) -> None:
         for i, ((value, fp, mpn, lcsc), refs) in enumerate(sorted(groups.items(), key=lambda g: g[1][0]), 1):
             refs = sorted(refs)
             maker = MAKER.get(mpn) or ("UNI-ROYAL (Uniroyal Elec)" if mpn.startswith("0402WGF") else "")
-            note = "; ".join(NOTES[r] for r in refs if r in NOTES)
+            note = "; ".join(dict.fromkeys(NOTES[r] for r in refs if r in NOTES))
             kind = "THT" if info[refs[0]]["asm"] == "tht" else "SMD"
             w.writerow([i, ",".join(refs), len(refs), maker, mpn, value, PACKAGE.get(fp, fp), kind, lcsc, note])
     print(f"wrote {out}/bom.csv, bom-pcbway.csv, cpl.csv (JLCPCB) and cpl-kicad.csv: {len(rows)} parts"

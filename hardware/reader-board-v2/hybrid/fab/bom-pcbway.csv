@@ -23,5 +23,4 @@ Item #,Designator,Qty,Manufacturer,Mfg Part #,Description / Value,Package / Foot
 22,U2,1,Texas Instruments,SN74AHCT1G125DBVR,74AHCT1G125,SOT-23-5,SMD,C7484,Pin 1 at the silkscreen triangle
 23,U3,1,Semtech,SRV05-4.TCT,SRV05-4,SOT-23-6,SMD,C13612,Pin 1 at the silkscreen triangle
 24,U7,1,Analog Devices (Maxim),MAX98357AETE+T,MAX98357AETE+T,TQFN-16 3x3 (exposed pad),SMD,C910544,"Exposed pad is GND, must be soldered"
-25,XJ1,1,Hong Cheng,HC-PM254-8.5H-1x22PZ,DevKitC-1 J1,"Female header 1x22, 2.54 mm, vertical, 8.5 mm tall, through-hole",THT,C41376161,"Any 1x22 2.54 mm female header, 8.5 mm tall; square pad = pin 1"
-26,XJ3,1,Hong Cheng,HC-PM254-8.5H-1x22PZ,DevKitC-1 J3,"Female header 1x22, 2.54 mm, vertical, 8.5 mm tall, through-hole",THT,C41376161,"Any 1x22 2.54 mm female header, 8.5 mm tall"
+25,"XJ1,XJ3",2,Hong Cheng,HC-PM254-8.5H-1x22PZ,1x22 female header,"Female header 1x22, 2.54 mm, vertical, 8.5 mm tall, through-hole",THT,C41376161,"Any 1x22 2.54 mm female header, 8.5 mm tall; square pad = pin 1"
