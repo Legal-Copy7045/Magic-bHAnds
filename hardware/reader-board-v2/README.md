@@ -26,10 +26,31 @@ PN532 at the same I²C address. Install it from the web installer's
 - The speaker with its JST-PH 2-pin plug (you have it), and the LED ring.
 - M3 screws and standoffs: main board, 2 holes; NFC board, 2 holes in the same places as the V3 module's.
 
+## Before you order
+
+- **Assembly: JLCPCB Economic PCBA**, for both boards. Standard PCBA needs
+  70 × 70 mm boards or a panel; Economic takes small boards, single-sided, SMT
+  and through-hole, up to 50 boards.
+- **Check every rotation in JLCPCB's placement preview** and note any
+  correction in that board's `tools/make_fab.py`: the parts new on v2 have no
+  confirmed correction yet. Main board: U5, U6, U7, C5, J2, J3, J4, SW2. NFC
+  board: U1, U2, J1, D1. The NFC socket matters most: turned round it still
+  fits but swaps 5 V and ground with SDA and SCL. JLCPCB doesn't power-test
+  the boards.
+- **In the housing:** the NFC board at least 10 mm from the main board and from
+  any metal, and nothing metal at the ESP32's antenna end.
+
 ## Status
 
 Both boards are routed and pass the design-rule check, with the schematic
-matching the copper. Neither has been built. The NFC antenna is new copper
-with values copied from a proven module, so it may need tuning on the bench
-(the NFC board's README has the procedure, and spare pads for it). Order 5 of
-each as a prototype and keep a working reader until they're proven.
+matching the copper. Neither has been built: **prototype only**. Two things
+need the prototype to settle:
+
+- **The NFC match.** The loop copies the V3's and carries its values, but the
+  model says those values may be well off for it. Compare the read distance
+  with a genuine V3 in the same housing; the NFC board's README has the retune
+  and the spare pads for it.
+- **The 3.3 V regulator's temperature** in the closed housing (main board
+  README, first power-up step 6).
+
+Order 5 of each and keep a working reader until they're proven.

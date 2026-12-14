@@ -32,6 +32,10 @@ socket. Nothing to solder.
 | SW2 | BOOT button | C318884 | Only needed if a flash over USB ever fails: hold it while plugging the USB-C in |
 | H1, H2 | M3 holes | | Top left, right side |
 
+**In the housing:** nothing metal over or beside the ESP32's antenna end (the
+top edge), and the NFC board at least **10 mm** from this board and from any
+metal (no metal face plate, no metal standoffs near the loop).
+
 There's **no RESET button**: unplugging the USB-C resets it, and the web
 installer resets the ESP32-S3 into its bootloader over USB by itself.
 
@@ -61,8 +65,10 @@ Flash it with the ring plugged in or not; use the charger for normal running.
 
 1. Upload **`fab/magicband-reader-v2-gerbers.zip`**: 2 layers, 1.6 mm, 1 oz,
    any colour except black or white (the USB-C pins need the room).
-2. **PCB Assembly**, top side, **Standard** (the push-in terminal is
-   through-hole), upload **`fab/bom.csv`** and **`fab/cpl.csv`**.
+2. **PCB Assembly**, **Economic**, top side, upload **`fab/bom.csv`** and
+   **`fab/cpl.csv`**. JLCPCB's Standard PCBA needs a board of at least
+   70 × 70 mm (or a panel with rails); Economic takes boards from 10 × 10 mm,
+   one side, SMT and through-hole (the push-in terminal), up to 50 boards.
 3. **Check the placement preview** for every part that can be the wrong way
    round. `cpl.csv` carries the corrections already known from the carrier
    (U1, U2, U3, and U4, the same SOT-23-6 as U3) and moves J1 1.3 mm into the
@@ -97,6 +103,12 @@ Flash it with the ring plugged in or not; use the charger for normal running.
 5. **Full-load test** as on the carrier: set **LED count**, then the ring at
    full white and a sound at full volume; 5 V at J3 above 4.5 V, nothing more
    than warm after a few minutes.
+6. **Regulator temperature, in the box.** U5 drops 5 V to 3.3 V: at the
+   ESP32-S3's ~0.5 A peaks that's 0.85 W (on average, with Wi-Fi on, it's
+   nearer 0.15–0.25 W). With the board closed in its housing and the reader
+   busy for 15 minutes (Wi-Fi and Bluetooth on, a few taps and shows), touch
+   or measure U5: up to about 60–70 °C is fine for it. If it's hotter, the next
+   revision gets a small buck converter instead of bigger copper.
 
 ## How it's made
 

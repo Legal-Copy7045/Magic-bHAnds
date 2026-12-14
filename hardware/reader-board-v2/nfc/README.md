@@ -142,19 +142,25 @@ partial inductances of the drawn tracks; Mohan's square-spiral formula gives
 1.42 µH). That is higher than the 1.21 µH at which the Elechouse values
 resonate in `tools/rf_match.py`'s model, so either the model (or the V3 drawing's
 scale) is off, or the V3 itself runs a little off resonance; cheap modules often
-do, and still read. The board is fitted with the V3's values, so it should
-behave like a V3. If range is short, the first thing to try is what the model
-suggests for 1.37 µH: **C21/C22 = 150 pF plus 22 pF on the spare pads C23/C24**
-(and 2.2 pF on C19/C20); see Antenna tuning.
+do, and still read. At 1.37 µH the model puts the fitted network at about
+1.1 − j9.2 Ω instead of ~40 Ω, so **don't assume the V3 values are right for
+this board**. They are fitted because the loop copies the V3's own loop, so
+they are the values proven on this geometry, and the model's estimate is the
+less certain number. The prototype decides: **compare its read distance with a
+genuine V3 in the same housing before ordering more**. If it's shorter, the
+first retune is the model's best match for 1.37 µH: **C21/C22 = 150 pF, 22 pF
+on the spare pads C23/C24, 2.2 pF on C19/C20** (see Antenna tuning).
 
 ## Ordering (JLCPCB)
 
 1. Upload **`fab/magicband-nfc-gerbers.zip`** at jlcpcb.com: 2 layers,
    1.6 mm, 1 oz, any colour. (FR-4's thickness and permittivity barely affect a
    13.56 MHz loop; the standard stack-up is fine.)
-2. Turn on **PCB Assembly**, **top side** only, and upload **`fab/bom.csv`** and
-   **`fab/cpl.csv`**. Every part is surface mount on that side (standard,
-   one-side SMT assembly; no through-hole step). The empty tuning pads
+2. Turn on **PCB Assembly**, **Economic**, **top side** only, and upload
+   **`fab/bom.csv`** and **`fab/cpl.csv`**. JLCPCB's Standard PCBA needs a
+   board of at least 70 × 70 mm (or a panel); Economic takes boards from
+   10 × 10 mm, one side, up to 50 boards. Every part is surface mount on that
+   side. The empty tuning pads
    (C19, C20, C23, C24) and R8 aren't in the files, so they stay empty.
 3. Every part has an LCSC number, checked in stock on 14 Dec 2026 (J1 about
    17,000; the fewest:
@@ -218,8 +224,9 @@ where the network expects. Without a VNA:
 3. **Fit them** (0603 C0G, 50 V), refit R3 and R4, and try a tap again.
 
 Rules of thumb if you can't measure: a loop **above 1.21 µH** needs **less C2**
-(swap C21/C22 to 150 pF and add 33 pF spares); **below**, **more C2** (add
-10–22 pF on the spare pads). Change one step at a time, both sides equally, and
+(swap C21/C22 to 150 pF, 22 pF on the spares C23/C24 and 2.2 pF on C19/C20:
+the same first retune as above); **below**, **more C2** (add 10–22 pF on the
+spare pads C23/C24). Change one step at a time, both sides equally, and
 compare the read distance. A NanoVNA across TX1–TX2 (chip unpowered) can
 confirm the result: the real part near 40 Ω, the imaginary part small, at
 13.56 MHz.
