@@ -158,16 +158,19 @@ plus JLCPCB's through-hole soldering for 44 joints and, if the header is an
    choice: `fab/` (sockets fitted) or `fab-no-headers/` (you solder them).
 3. **Check the placement preview** for every part that can be the wrong way
    round. `cpl.csv` carries the corrections known from the carrier (U1, U2,
-   U3) and moves J1 1.3 mm into the board for JLCPCB's model, as on v2 main.
-   **No confirmed correction yet** for these: rotate any that's off and note
-   it (it goes in `tools/make_fab.py`, `JLC_ROTATION`):
-   - **U7** (amplifier): pin-1 dot at the corner the board marks.
+   U3), moves J1 1.3 mm into the board for JLCPCB's model, as on v2 main, and,
+   from the first preview of this board (December 2026): U7 a quarter-turn
+   round, and J3 and the sockets placed by the centre of their pins (KiCad's
+   origin is pin 1). Rotate any part that's still off and note it (it goes in
+   `tools/make_fab.py`, `JLC_ROTATION`):
+   - **U7** (amplifier): JLCPCB's pin-1 dot at the corner the board marks (bottom left).
    - **C5** (1000 µF): the minus stripe away from pad 1 (the "+" is on the left).
    - **D3** (SS34): cathode bar at the right-hand end (pad 1). Reversed, the dev board gets no power from the board.
    - **J2, J4** (JST sockets): openings facing up, pins on their pads, metal
      tabs on the big side pads.
-   - **J3** (push-in terminal): wire openings facing the **top edge**.
-   - **XJ1, XJ3** (`fab/` only): XJ1 across the middle, XJ3 along the bottom edge, every pin on its pad.
+   - **J3** (push-in terminal): over its three pads, wire openings facing the **top edge**.
+   - **XJ1, XJ3** (`fab/` only): lying along their rows of pads (XJ1 across
+     the middle, XJ3 along the bottom edge), every pin on its pad.
    Also, as on the carrier: **U3** turned half round still fits its pads and
    shorts the 5 V rail; **D2** reversed shorts it too.
 4. Every part had an LCSC number in stock in December 2026 (the fewest:

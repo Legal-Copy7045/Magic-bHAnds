@@ -40,8 +40,10 @@ from netlist import PARTS  # noqa: E402
 # No confirmed correction yet: U7, C5, J2, J3, J4 (new on v2, not yet previewed there either), XJ1/XJ3
 # (hand-soldered on the carrier, never placed by JLCPCB) and D3 (on the carrier, but never flagged
 # either way). Check each in JLCPCB's preview (README) and add it here.
-JLC_ROTATION = {"U1": 270, "U2": 180, "U3": 180}
-UNCONFIRMED = ("U7", "C5", "J2", "J3", "J4", "D3", "XJ1", "XJ3")
+# U7 (MAX98357A TQFN): JLCPCB's model has pin 1 a quarter-turn round from KiCad's (hybrid preview, Dec 2026).
+# XJ1, XJ3: JLCPCB's socket model lies across KiCad's (Dec 2026 preview), so a quarter-turn too.
+JLC_ROTATION = {"U1": 270, "U2": 180, "U3": 180, "U7": 270, "XJ1": 90, "XJ3": 90}
+UNCONFIRMED = ("C5", "J3", "D3", "XJ1", "XJ3")
 # The dev board sockets: in fab/ only.
 HEADERS = ("XJ1", "XJ3")
 # Millimetres added to KiCad's position (board x to the right, y up) for JLCPCB's models.
@@ -50,6 +52,9 @@ HEADERS = ("XJ1", "XJ3")
 # and signal pads 1.3 mm behind the shell), so its centroid moves 1.3 mm into the board
 # (+x: J1 overhangs the left edge, rotated -90). The copper is unchanged.
 JLC_OFFSET = {"J1": (1.3, 0.0)}
+# Through-hole parts whose KiCad origin is pin 1: the CPL gives the centre of their pads, which
+# is where JLCPCB's model sits (Dec 2026 preview: J3 sat one pitch off, the sockets half their length).
+PAD_CENTRE = ("J3", "XJ1", "XJ3")
 
 # Manufacturer of each MPN, from its LCSC listing (Nov 2026), for assemblers that ask for it.
 MAKER = {
@@ -100,6 +105,10 @@ def main(pcb: Path, out: Path, headers: bool = True) -> None:
         if ref in HEADERS and not headers:
             continue  # fab-no-headers/: you solder the dev board sockets
         pos = fp.GetPosition()
+        if ref in PAD_CENTRE:  # origin at pin 1, but JLCPCB places the body's centre
+            pads = [pd.GetPosition() for pd in fp.Pads() if pd.GetNumber()]
+            pos = pcbnew.VECTOR2I((min(q.x for q in pads) + max(q.x for q in pads)) // 2,
+                                  (min(q.y for q in pads) + max(q.y for q in pads)) // 2)
         x = pcbnew.ToMM(pos.x)  # same origin as the Gerbers (absolute), which flip y
         y = -pcbnew.ToMM(pos.y)
         rows.append((ref, x, y, fp.GetOrientationDegrees()))

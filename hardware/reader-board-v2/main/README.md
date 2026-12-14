@@ -110,15 +110,18 @@ Flash it with the ring plugged in or not; use the charger for normal running.
 3. **Check the placement preview** for every part that can be the wrong way
    round. `cpl.csv` carries the corrections already known from the carrier
    (U1, U2, U3, and U4, the same SOT-23-6 as U3) and moves J1 1.3 mm into the
-   board for JLCPCB's model. The **new parts have no correction yet**: rotate
-   any that's off and note it (it goes in `tools/make_fab.py`):
+   board for JLCPCB's model. From the hybrid board's preview (December 2026),
+   which shares these parts: U7 a quarter-turn round, and J3 placed by the
+   centre of its pins (KiCad's origin is pin 1). The other **new parts have no
+   correction yet**: rotate any that's off and note it (it goes in
+   `tools/make_fab.py`):
    - **U6** (ESP32 module): antenna end at the **top edge**, over the bare strip.
-   - **U7** (amplifier): pin-1 dot at the corner the board marks.
+   - **U7** (amplifier): JLCPCB's pin-1 dot at the corner the board marks.
    - **U5** (regulator): the tab on the big pad.
    - **C5** (1000 µF): the minus stripe away from pad 1.
    - **J2, J4** (JST sockets): the openings facing up, pins on their pads,
      metal tabs on the big side pads.
-   - **J3** (push-in terminal): the wire openings facing the **bottom edge**.
+   - **J3** (push-in terminal): over its three pads, the wire openings facing the **bottom edge**.
    - **SW2**: on its four pads.
 4. Every part had an LCSC number in stock in December 2026. Many are
    "extended" parts (JLCPCB charges a small one-off fee per extended part per
