@@ -7,9 +7,18 @@ boards that JLCPCB makes **and assembles**; you plug things in and flash it.
 |---|---|---|
 | **[Main board](main/)** | 46 × 46 mm | ESP32-S3 module, amplifier, USB-C (power and flashing), sockets for the ring, speaker and NFC board |
 | **[NFC board](nfc/)** | 42.7 × 40.4 mm | PN532 and a printed antenna, sits inside the LED ring behind the reader's face |
+| **[Hybrid board](hybrid/)** (alternative to the main board) | 70 × 38.8 mm | The main board's circuit with two sockets for an ESP32-S3-DevKitC-1 in place of the module, so JLCPCB can build it with the cheaper Economic PCBA. Takes the dev board, the ring, the speaker and a PN532 V3 module (or the NFC board) |
 
 The original [carrier board](../reader-carrier/) (build 4) is unchanged: it
 still takes the dev board and amplifier you already have.
+
+The **[hybrid board](hybrid/)** sits between the two: everything of the main
+board except the ESP32-S3 module, which JLCPCB places only with Standard PCBA
+($25 setup and edge rails). It carries two 1×22 sockets for a DevKitC-1 N16R8
+instead (JLCPCB fits them too, or you solder them: two order sets), so the
+whole board goes through **Economic PCBA**. It runs the normal reader
+firmware (*Install the reader*, flashed over the dev board's own USB), not
+the board v2 build.
 
 **The firmware doesn't change**: the main board uses the same ESP32-S3
 (N16R8) and the same GPIOs as every other build, and the NFC board the same

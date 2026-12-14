@@ -34,13 +34,17 @@ from netlist import PARTS  # noqa: E402
 # half a turn from KiCad's footprints (all read off the carrier's preview, Nov 2026). U4 is the
 # same SOT-23-6 model as U3. The parts new on version 2 (U5, U6, U7, C5, J2, J3, J4, SW1, SW2)
 # have no correction yet: check each in JLCPCB's preview (README) and add it here.
-JLC_ROTATION = {"U1": 270, "U2": 180, "U3": 180, "U4": 180}
+# U7 (MAX98357A TQFN): JLCPCB's model has pin 1 a quarter-turn round from KiCad's (hybrid preview, Dec 2026).
+JLC_ROTATION = {"U1": 270, "U2": 180, "U3": 180, "U4": 180, "U7": 270}
 # Millimetres added to KiCad's position (board x to the right, y up) for JLCPCB's models.
 # J1: JLCPCB's TYPE-C-31-M-12 model sits about 1.3 mm out past the board edge along the
 # socket's axis (Nov 2026 preview: shell 1.8 mm past the edge instead of 0.5 mm, rear slots
 # and signal pads 1.3 mm behind the shell), so its centroid moves 1.3 mm into the board
 # (+x: J1 overhangs the left edge, rotated -90). The copper is unchanged.
 JLC_OFFSET = {"J1": (1.3, 0.0)}
+# Through-hole parts whose KiCad origin is pin 1: the CPL gives the centre of their pads, which
+# is where JLCPCB's model sits (Dec 2026 preview: J3 sat one pitch off, the sockets half their length).
+PAD_CENTRE = ("J3",)
 
 # Manufacturer of each MPN, from its LCSC listing (Nov 2026), for assemblers that ask for it.
 MAKER = {
@@ -86,6 +90,10 @@ def main(pcb: Path, out: Path) -> None:
         if info[ref].get("asm") not in ("smt", "tht"):
             continue  # not a part (test pads, holes); through-hole parts are assembled too
         pos = fp.GetPosition()
+        if ref in PAD_CENTRE:  # origin at pin 1, but JLCPCB places the body's centre
+            pads = [pd.GetPosition() for pd in fp.Pads() if pd.GetNumber()]
+            pos = pcbnew.VECTOR2I((min(q.x for q in pads) + max(q.x for q in pads)) // 2,
+                                  (min(q.y for q in pads) + max(q.y for q in pads)) // 2)
         x = pcbnew.ToMM(pos.x)  # same origin as the Gerbers (absolute), which flip y
         y = -pcbnew.ToMM(pos.y)
         rows.append((ref, x, y, fp.GetOrientationDegrees()))
