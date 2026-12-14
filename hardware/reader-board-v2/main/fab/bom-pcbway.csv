@@ -1,0 +1,28 @@
+Item #,Designator,Qty,Manufacturer,Mfg Part #,Description / Value,Package / Footprint,Type,LCSC Part #,Notes
+1,"C1,C12",2,Samsung Electro-Mechanics,CL05A105KA5NQNC,1uF,0402,SMD,C52923,
+2,"C10,C14,C9",3,Samsung Electro-Mechanics,CL21A226MAQNNNE,22uF,0805,SMD,C45783,
+3,"C11,C15,C3,C4",4,Samsung Electro-Mechanics,CL05B104KO5NNNC,100nF,0402,SMD,C1525,
+4,"C13,C2,C8",3,Samsung Electro-Mechanics,CL21A106KAYNNNE,10uF,0805,SMD,C15850,
+5,C5,1,JARSON,XT1A102M1010,1000uF 10V,SMD electrolytic 10 x 10.5 mm,SMD,C3646862,Polarised: minus stripe away from pad 1
+6,D1,1,Hubei KENTO Elec,KT-0603G,green,0603,SMD,C12624,Polarised: cathode to pad 1
+7,D2,1,MDD (Microdiode Semiconductor),SMAJ5.0A,SMAJ5.0A,SMA (DO-214AC),SMD,C113952,Unidirectional TVS: cathode (band) to pad 1
+8,F1,1,RUILON (Shenzhen Ruilongyuan Elec),SMD1812P350TF/16,3.5A hold,1812,SMD,C46970911,No substitute: must be the 16 V version (/16)
+9,J1,1,Korean Hroparts Elec (HRO),TYPE-C-31-M-12,USB-C,USB-C 16-pin SMD + 4 through-hole shell tabs,SMD,C165948,No substitute. Overhangs the board edge 0.5 mm by design; solder the 4 shell tabs
+10,J2,1,,B4B-PH-SM4-TB(LF)(SN),NFC,JST_PH_B4B-PH-SM4-TB_1x04-1MP_P2.00mm_Vertical,SMD,C160354,Opening faces the board edge
+11,J3,1,Cixi Kefa Elec,KF250NH-3.5-3P,LED ring,"Push-in terminal 3-way 3.5 mm, through-hole",THT,C976557,Wire-entry openings face the board edge
+12,J4,1,,B2B-PH-SM4-TB(LF)(SN),Speaker,JST_PH_B2B-PH-SM4-TB_1x02-1MP_P2.00mm_Vertical,SMD,C160352,Opening faces the board edge
+13,"R1,R2",2,UNI-ROYAL (Uniroyal Elec),0402WGF0000TCE,0R,0402,SMD,C17168,
+14,"R10,R11,R8",3,UNI-ROYAL (Uniroyal Elec),0402WGF1002TCE,10k,0402,SMD,C25744,
+15,R12,1,UNI-ROYAL (Uniroyal Elec),0402WGF6803TCE,680k,0402,SMD,C4131,
+16,"R3,R9",2,UNI-ROYAL (Uniroyal Elec),0402WGF2003TCE,200k,0402,SMD,C25764,
+17,R4,1,UNI-ROYAL (Uniroyal Elec),0402WGF1001TCE,1k,0402,SMD,C11702,
+18,"R5,R6",2,UNI-ROYAL (Uniroyal Elec),0402WGF4701TCE,4.7k,0402,SMD,C25900,
+19,R7,1,UNI-ROYAL (Uniroyal Elec),0402WGF4700TCE,470R,0402,SMD,C25117,
+20,SW2,1,XKB Connection,TS-1187A-B-A-B,BOOT,SMD 5.1 x 5.1 mm,SMD,C318884,
+21,U1,1,WCH (Jiangsu Qin Heng),CH224A,CH224A,ESSOP-10 (exposed pad),SMD,C42459160,"No substitute. Pin 1 at the silkscreen triangle. Exposed pad is GND, must be soldered"
+22,U2,1,Texas Instruments,SN74AHCT1G125DBVR,74AHCT1G125,SOT-23-5,SMD,C7484,Pin 1 at the silkscreen triangle
+23,U3,1,Semtech,SRV05-4.TCT,SRV05-4,SOT-23-6,SMD,C13612,Pin 1 at the silkscreen triangle
+24,U4,1,STMicroelectronics,USBLC6-2SC6,USBLC6-2SC6,SOT-23-6,SMD,C7519,Pin 1 at the silkscreen triangle
+25,U5,1,STMicroelectronics,LDL1117S33R,LDL1117S33R,SOT-223,SMD,C435835,Tab is the 3.3 V output
+26,U6,1,Espressif,ESP32-S3-WROOM-1-N16R8,ESP32-S3-WROOM-1-N16R8,"Module 25.5 x 18 mm (castellated, exposed GND pad)",SMD,C2913202,"No substitute: must be N16R8 (16 MB flash, 8 MB octal PSRAM). Exposed pad is GND"
+27,U7,1,Analog Devices (Maxim),MAX98357AETE+T,MAX98357AETE+T,TQFN-16 3x3 (exposed pad),SMD,C910544,"Exposed pad is GND, must be soldered"
