@@ -63,12 +63,48 @@ Flash it with the ring plugged in or not; use the charger for normal running.
 
 ## Ordering (JLCPCB)
 
-1. Upload **`fab/magicband-reader-v2-gerbers.zip`**: 2 layers, 1.6 mm, 1 oz,
-   any colour except black or white (the USB-C pins need the room).
-2. **PCB Assembly**, **Economic**, top side, upload **`fab/bom.csv`** and
-   **`fab/cpl.csv`**. JLCPCB's Standard PCBA needs a board of at least
-   70 × 70 mm (or a panel with rails); Economic takes boards from 10 × 10 mm,
-   one side, SMT and through-hole (the push-in terminal), up to 50 boards.
+1. Upload **`fab/magicband-reader-v2-gerbers.zip`** under *Standard PCB/PCBA*.
+   JLCPCB should detect a **2-layer board of 46 × 46 mm**. Set:
+
+   | Setting | Value | Why |
+   |---|---|---|
+   | Base material, Layers | FR-4, 2 | |
+   | Dimensions | **46 × 46 mm** (as detected) | If it shows 70 × 70, Standard PCBA has added edge rails: see step 2 |
+   | PCB Qty | 5 | The smallest order |
+   | Delivery format | Single PCB | No panel, no rails |
+   | PCB thickness | 1.6 mm | The housing and the USB-C plug are sized for it |
+   | PCB colour | Green (or anything but black or white) | Green is the cheapest and quickest |
+   | Silkscreen | White | |
+   | Material type | FR4 TG135 | |
+   | **Surface finish** | **LeadFree HASL** | Not OSP (the new default): the likely reason Economic PCBA is greyed out, and HASL pads stay solderable for longer |
+   | Outer copper weight | 1 oz | The power tracks are sized for 1 oz |
+   | Via covering | Tented | |
+   | Min via hole/diameter | 0.3 mm (0.4/0.45 mm) | The board's smallest via is 0.3 mm drill, 0.5 mm pad |
+   | Board outline tolerance | ±0.2 mm (regular) | |
+   | Confirm production file | No | Use *Confirm parts placement* below instead |
+   | Mark on PCB | Remove Mark | Keeps JLCPCB's order number off the board (if it adds a charge, *Order number* is fine: there's room on the back) |
+   | Electrical test | Flying probe fully test | |
+   | Gold fingers, castellated holes, edge plating, blind slots, UL marking | No | |
+
+2. Turn on **PCB Assembly** and set:
+
+   | Setting | Value | Why |
+   |---|---|---|
+   | **PCBA type** | **Economic** | Standard needs at least 70 × 70 mm, so it grows the board to 70 × 70 with **edge rails** and charges more. If Economic is greyed out, check the surface finish (step 1) and hover *What's the difference?* for the reason |
+   | Assembly side | Top side | Every part is on the top |
+   | PCBA Qty | 5 (or 2, the least) | Fewer assembled boards cost less; the rest arrive bare |
+   | Edge rails/fiducials | None (Economic doesn't add them) | The board has no fiducials; Economic assembly lines up on the pads |
+   | **Confirm parts placement** | **Yes** | The new parts' rotations aren't confirmed yet: JLCPCB sends the placement for you to approve before it builds |
+   | Stencil storage, fixture storage | No | |
+   | Parts selection | By customer (self-service) | The BOM already names every LCSC part |
+   | Bake components, board cleaning, conformal coating, flying probe test, function test, photo confirmation, special stencil, nitrogen reflow | No | |
+   | Packaging | Antistatic bubble film | |
+   | Solder paste | High temp. | |
+   | Depanel boards and edge rails | No | |
+
+   Then upload **`fab/bom.csv`** and **`fab/cpl.csv`**. Economic PCBA takes
+   boards from 10 × 10 mm, one side, SMT and through-hole (the push-in
+   terminal), up to 50 boards. Leave the stencil off.
 3. **Check the placement preview** for every part that can be the wrong way
    round. `cpl.csv` carries the corrections already known from the carrier
    (U1, U2, U3, and U4, the same SOT-23-6 as U3) and moves J1 1.3 mm into the
