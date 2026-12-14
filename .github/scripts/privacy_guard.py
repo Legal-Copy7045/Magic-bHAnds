@@ -193,9 +193,10 @@ def scan_blob(rules: list[re.Pattern], data: bytes, where: str, path: str | None
     """Check one file's content. `where` prefixes the messages ("" for a tracked file shown by its path);
     `path` is the annotation (error() withholds a path that itself matches a private term)."""
     if data[:4] == b"PK\x03\x04" and depth < 3:
-        scan_zip(rules, data, where, path, depth)
+        scan_zip(rules, data, where, path, depth, credentials)
         return
     if is_binary(data):
+        # Only the private terms: credential patterns on random binary runs would be false alarms.
         if rules:
             for i in matches(rules, binary_text(data)):
                 error(label(where, f"Binary content (a text run) matches private term #{i}: replace it with a "
@@ -210,7 +211,8 @@ def scan_blob(rules: list[re.Pattern], data: bytes, where: str, path: str | None
             error(label(where, f"Matches private term #{i}") + at + ": replace it with a made-up value", path, ln)
 
 
-def scan_zip(rules: list[re.Pattern], data: bytes, where: str, path: str | None, depth: int) -> None:
+def scan_zip(rules: list[re.Pattern], data: bytes, where: str, path: str | None, depth: int,
+             credentials: bool = True) -> None:
     try:
         zf = zipfile.ZipFile(io.BytesIO(data))
         infos = zf.infolist()
@@ -224,6 +226,8 @@ def scan_zip(rules: list[re.Pattern], data: bytes, where: str, path: str | None,
         member = (f"{where}, zip" if where else "Zip") + f" member #{k} (list them with unzip -Z1)"
         for i in matches(rules, info.filename):
             error(f"{member}: its name matches private term #{i}: rename it", path)
+        if credentials and SECRET_FILES.search(info.filename):
+            error(f"{member} is a secrets file: remove it from the zip", path)
         if info.is_dir() or info.file_size > MAX_BYTES or total + info.file_size > ZIP_MAX_TOTAL:
             continue
         total += info.file_size
@@ -231,7 +235,7 @@ def scan_zip(rules: list[re.Pattern], data: bytes, where: str, path: str | None,
             body = zf.read(info)
         except Exception:  # noqa: BLE001 - encrypted or broken member: nothing readable to check
             continue
-        scan_blob(rules, body, member, path, credentials=False, depth=depth + 1)
+        scan_blob(rules, body, member, path, credentials=credentials, depth=depth + 1)
 
 
 def path_ref(rules: list[re.Pattern], path: str, ref: str) -> str | None:
@@ -347,9 +351,9 @@ def check_commits(rules: list[re.Pattern]) -> int:
                 if data is None:
                     continue
                 if data[:4] == b"PK\x03\x04" or is_binary(data):
-                    if rules and new_blob not in seen_binary:
+                    if new_blob not in seen_binary:
                         seen_binary.add(new_blob)
-                        scan_blob(rules, data, f"{who}, an added binary file", path, credentials=False)
+                        scan_blob(rules, data, f"{who}, an added binary file", path, credentials=path != SELF)
                     continue
                 added = added_lines(old_blob, new_blob, data)
                 if added is None:  # git saw the old version as binary: the whole new file is new text

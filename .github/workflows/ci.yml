@@ -182,7 +182,9 @@ jobs:
                   -e 's#https://raw.githubusercontent.com/Legal-Copy7045/Magic-bHAnds/main/esphome/sounds/#sounds/#' \
                   magicband-reader.yaml > ci-reader.yaml
               python3 ../.github/scripts/signed_build.py ci-reader.yaml ci-reader.yaml
-              sed 's#!include magicband-reader.yaml#!include ci-reader.yaml#' magicband-reader-v2.yaml > ci.yaml ;;
+              sed 's#!include magicband-reader.yaml#!include ci-reader.yaml#' magicband-reader-v2.yaml > ci.yaml
+              # Never build the v2 image from the unsigned file (EXP-001): stop if the include wasn't swapped.
+              grep -q '!include ci-reader.yaml' ci.yaml || { echo "::error::reader-v2 doesn't include the signed reader"; exit 1; } ;;
             bp2)
               sed 's#magicband: github://.*magicband-addon.yaml@main#magicband: !include magicband-addon.yaml#' \
                 screek-bp2-poe.yaml > ci.yaml

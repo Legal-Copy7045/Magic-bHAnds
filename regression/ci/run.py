@@ -649,8 +649,8 @@ def privacy_checks(tmp: Path) -> None:
         assert "hillcrest" not in (proc.stdout + proc.stderr).lower(), "the path was printed"
 
     @check("CI-044", F_PG, "Binary files: a private term in a PNG text chunk, in a UTF-16 string, and in a .zip "
-           "member's name or content is caught (tree and history) without echoing it; credentials rules don't "
-           "apply to binary runs")
+           "member's name or content is caught (tree and history) without echoing it; a zip's text members are "
+           "checked for credentials and its member names for secrets files; credentials rules don't apply to binary runs")
     def _():
         root = _history(tmp, "binary")
         base = _commit(root, {"a.txt": "clean\n"})
@@ -660,6 +660,7 @@ def privacy_checks(tmp: Path) -> None:
             "hardware/gerbers.zip": _zip({"readme.txt": f"ship to {term}\n"}),
             "hardware/named.zip": _zip({f"{term}.txt": "plain\n"}),
             "docs/token.bin": b"\x00" + FAKE_GITHUB_TOKEN.encode() + b"\x00",
+            "hardware/bundle.zip": _zip({"notes.txt": f"token {FAKE_GITHUB_TOKEN}\n", "conf/secrets.yaml": "x: 1\n"}),
         })
         proc = _guard(root, denylist=rule, base=base, head=head)
         out = proc.stdout
@@ -670,6 +671,9 @@ def privacy_checks(tmp: Path) -> None:
             in out, out_of(proc)
         assert f"Commit {head[:8]}, an added binary file" in out, f"history not scanned: {out_of(proc)}"
         assert "docs/token.bin" not in out, f"credential rules applied to a binary: {out_of(proc)}"
+        # A zip's text members are checked for credentials, and its member names for secrets files (SEC-001)
+        assert "file=hardware/bundle.zip::" in out and "looks like a credential (line 1)" in out, out_of(proc)
+        assert "is a secrets file: remove it from the zip" in out, out_of(proc)
         _assert_not_echoed(proc, term)
         # Removed again in the same push: still caught from the history.
         head2 = _commit(root, {"docs/images/photo.png": None, "docs/notes.bin": None, "hardware/gerbers.zip": None,
@@ -1190,12 +1194,14 @@ def workflow_checks() -> None:
         assert fw["on"]["push"]["branches"] == ["main"], f"pushes to other branches build too: {fw['on']['push']}"
 
     @check("CI-059", F_WF, "The firmware builds in parallel (bridge, reader, reader board v2, BP2), keeps no secrets, restores compiled "
-           "files from main's cache and saves them only from a push to main; sign and the site check take all four")
+           "files from main's cache and saves them only from a push to main; sign and the site check take all four; reader-v2 is built only from the signed reader")
     def _():
         build = jobs["build"]
         targets = {(i["target"], i["dir"]) for i in build["strategy"]["matrix"]["include"]}
         assert targets == {("bridge", "magicband-bridge"), ("reader", "magicband-reader"), ("bp2", "screek-bp2-poe"),
                            ("reader-v2", "magicband-reader-v2")}, targets
+        # reader-v2 wraps the signed reader; the build stops if the wrapper didn't take it (EXP-001)
+        assert "signed_build.py ci-reader.yaml ci-reader.yaml" in fw_text and "grep -q '!include ci-reader.yaml' ci.yaml" in fw_text
         saves = [s for s in _steps(build) if str(s.get("uses", "")).startswith("actions/cache/save@")]
         assert len(saves) == 1 and saves[0].get("if") == ("(github.event_name == 'push' || github.event_name == 'schedule') "
                                                           "&& github.ref == 'refs/heads/main'"), saves
