@@ -10,3 +10,5 @@ bp2-*-ci.yaml
 hardware/reader-carrier/docs/schematic.pdf
 # Same for the NFC board (reader board v2): its build makes no PDF, but one exported locally stays local
 hardware/reader-board-v2/nfc/docs/schematic.pdf
+# and the hybrid board (its build makes none either)
+hardware/reader-board-v2/hybrid/docs/schematic.pdf
