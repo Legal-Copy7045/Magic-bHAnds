@@ -95,8 +95,11 @@ Flash it with the ring plugged in or not; use the charger for normal running.
    **C2 reads 4.75–5.25 V and C9 3.2–3.4 V.** Over 5.5 V, a flickering LED or
    anything warm: unplug at once.
 3. Plug it into a **computer** (Chrome or Edge) and use the web installer's
-   **Install the reader**: the ESP32-S3's own USB shows up as the serial
-   port. If it doesn't, hold **BOOT** while plugging in and try again.
+   **Install the reader (board v2)** (under *Other boards*), not *Install the
+   reader*: this build sends its log and the Wi-Fi setup over the ESP32-S3's
+   own USB, the only port this board has, and updates from its own manifest.
+   The USB shows up as the serial port. If it doesn't, hold **BOOT** while
+   plugging in and try again.
 4. Add the NFC board, the speaker and the ring one at a time (power off for
    each), running [the checks for every build](../../README.md#checking-a-build-works),
    then pair it in Home Assistant as usual.

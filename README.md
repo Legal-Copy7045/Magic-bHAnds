@@ -155,6 +155,7 @@ limited to `main` (see [docs/security.md](docs/security.md#accepted-risks)).
 | `components/magicband/` | ESPHome component that broadcasts MagicBand+ commands |
 | `esphome/magicband-bridge.yaml` | Bridge firmware (web installer, "Take control") |
 | `esphome/magicband-reader.yaml` | Reader firmware (web installer, "Take control") |
+| `esphome/magicband-reader-v2.yaml` | Reader firmware for the one-board reader (board v2): the reader with its log and Wi-Fi setup on the native USB |
 | `esphome/magicband-addon.yaml` | The MagicBand parts as a package for any ESPHome board |
 | `esphome/screek-bp2-poe*.yaml` | SCREEK BP2-POE as a PoE proxy and bridge |
 | `esphome/sounds/` | The reader's sounds (the project owner's recordings) |

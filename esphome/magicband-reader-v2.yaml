@@ -1,0 +1,26 @@
+# MagicBand Reader on the reader board v2 (hardware/reader-board-v2): the same
+# firmware as magicband-reader.yaml, for a board with only the ESP32-S3's own
+# USB. The DevKitC builds log (and take the web installer's Wi-Fi setup) on
+# UART0, through the dev board's USB-to-serial chip on the port labelled UART;
+# the v2 board has no such chip, so this build uses the ESP32-S3's built-in
+# USB (USB Serial/JTAG) for both. Everything else comes from the reader's file.
+#
+# Install: the web installer's "Install the reader (board v2)" button, over the
+# board's USB-C. Updates come from their own manifest, so a v2 board keeps this
+# build.
+
+substitutions:
+  # Its own name (magicband-reader-v2-<MAC end>) and update channel; the
+  # integration still recognises it as a reader (the project name is unchanged).
+  name: magicband-reader-v2
+  firmware_manifest: https://legal-copy7045.github.io/Magic-bHAnds/reader-v2/manifest.json
+
+packages:
+  reader: !include magicband-reader.yaml
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+
+dashboard_import:
+  package_import_url: github://Legal-Copy7045/Magic-bHAnds/esphome/magicband-reader-v2.yaml@main
+  import_full_config: false

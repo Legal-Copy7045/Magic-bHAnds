@@ -3,6 +3,16 @@
 All notable changes to MagicbHAnds. The bridge firmware, reader firmware and
 Home Assistant integration share one version number.
 
+## [0.10.46] - 2026-12-14
+
+### Added
+- **Reader (board v2):** a firmware build for the one-board reader
+  (`hardware/reader-board-v2/`), whose only USB-C is the ESP32-S3's own USB.
+  It is the reader with its log and the installer's Wi-Fi setup on that
+  port, its own **Install the reader (board v2)** button under *Other
+  boards*, and its own update manifest (`reader-v2/`). Existing readers are
+  unchanged.
+
 ## [0.10.45] - 2026-11-30
 
 ### Changed

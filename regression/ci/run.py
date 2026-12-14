@@ -832,18 +832,20 @@ def site_checks(tmp: Path) -> None:
     specs = []
     for product, slug, yaml_name in (("bridge", "magicband-bridge", "magicband-bridge.yaml"),
                                      ("reader", "magicband-reader", "magicband-reader.yaml"),
-                                     ("bp2", "screek-bp2-poe", "screek-bp2-poe.yaml")):
+                                     ("bp2", "screek-bp2-poe", "screek-bp2-poe.yaml"),
+                                     ("reader-v2", "magicband-reader-v2", "magicband-reader.yaml")):
         fake_build(builds / slug, seed=len(slug))
         specs.append(f"{product}={builds / slug}={REPO / 'esphome' / yaml_name}")
     state: dict = {}
 
-    @check("CI-028", F_SITE, "Assembles the site from fake builds: manifests for bridge (root), reader/ and bp2/ with "
+    @check("CI-028", F_SITE, "Assembles the site from fake builds: manifests for bridge (root), reader/, bp2/ and reader-v2/ with "
            "VERSION, firmware copied, OTA md5 matching the file")
     def _():
         proc = script("make_site.py", site, *specs)
         state["proc"] = proc
         version = (REPO / "VERSION").read_text().strip()
-        for sub, slug in (("", "magicband-bridge"), ("reader/", "magicband-reader"), ("bp2/", "screek-bp2-poe")):
+        for sub, slug in (("", "magicband-bridge"), ("reader/", "magicband-reader"), ("bp2/", "screek-bp2-poe"),
+                          ("reader-v2/", "magicband-reader-v2")):
             manifest = site / sub / "manifest.json"
             assert manifest.is_file(), f"no {sub}manifest.json: {out_of(proc)}"
             data = json.loads(manifest.read_text())
@@ -1187,12 +1189,13 @@ def workflow_checks() -> None:
             assert "changes" in jobs[name]["needs"], (name, jobs[name]["needs"])
         assert fw["on"]["push"]["branches"] == ["main"], f"pushes to other branches build too: {fw['on']['push']}"
 
-    @check("CI-059", F_WF, "The firmware builds in parallel (bridge, reader, BP2), keeps no secrets, restores compiled "
-           "files from main's cache and saves them only from a push to main; sign and the site check take all three")
+    @check("CI-059", F_WF, "The firmware builds in parallel (bridge, reader, reader board v2, BP2), keeps no secrets, restores compiled "
+           "files from main's cache and saves them only from a push to main; sign and the site check take all four")
     def _():
         build = jobs["build"]
         targets = {(i["target"], i["dir"]) for i in build["strategy"]["matrix"]["include"]}
-        assert targets == {("bridge", "magicband-bridge"), ("reader", "magicband-reader"), ("bp2", "screek-bp2-poe")}, targets
+        assert targets == {("bridge", "magicband-bridge"), ("reader", "magicband-reader"), ("bp2", "screek-bp2-poe"),
+                           ("reader-v2", "magicband-reader-v2")}, targets
         saves = [s for s in _steps(build) if str(s.get("uses", "")).startswith("actions/cache/save@")]
         assert len(saves) == 1 and saves[0].get("if") == ("(github.event_name == 'push' || github.event_name == 'schedule') "
                                                           "&& github.ref == 'refs/heads/main'"), saves

@@ -95,7 +95,43 @@ def run() -> list[dict]:
         res += device_invariants(d, cfgs.get((d, "plain")), cfgs.get((d, "signed")), tz)
     if ("reader", "plain") in cfgs:
         res += reader_checks(cfgs[("reader", "plain")])
+    res.append(reader_v2_check(cfgs.get(("reader", "plain"))))
     return res
+
+
+def reader_v2_check(reader: dict | None) -> dict:
+    """FW-239: the board v2 file is the reader with the log and Improv on the native USB and its own update manifest."""
+    edir = WORK / "esphome"
+    text = (prep.ESPHOME_DIR / "magicband-reader-v2.yaml").read_text()
+    path = edir / "reader-v2-plain.yaml"
+    path.write_text(text.replace("!include magicband-reader.yaml", "!include reader-plain.yaml"))
+    p = subprocess.run(prep.esphome_cmd("config", path.name), cwd=edir, capture_output=True, text=True)
+    (edir / "reader-v2-plain.out").write_text(p.stdout + p.stderr)
+    feat, check = "Reader board v2 file", ("magicband-reader-v2.yaml resolves to the reader with the log and Improv on the "
+                                           "ESP32-S3's native USB, its own name and the reader-v2/ update manifest")
+    if p.returncode or reader is None:
+        return r("FW-239", feat, check, False, (p.stdout + p.stderr)[-1500:] or "reader did not resolve")
+    c = load_resolved(p.stdout)
+    problems = []
+    if (c.get("logger") or {}).get("hardware_uart") != "USB_SERIAL_JTAG":
+        problems.append(f"logger.hardware_uart {(c.get('logger') or {}).get('hardware_uart')}")
+    if (c.get("esphome") or {}).get("name") != "magicband-reader-v2":
+        problems.append(f"name {(c.get('esphome') or {}).get('name')}")
+    sources = [u.get("source") for u in as_list(c.get("update"))]
+    if not sources or any(s != "https://legal-copy7045.github.io/Magic-bHAnds/reader-v2/manifest.json" for s in sources):
+        problems.append(f"update source {sources}")
+    if "improv_serial" not in c:
+        problems.append("no improv_serial")
+    for key in reader:
+        if key not in c:
+            problems.append(f"missing {key}")
+    # Only what follows from the name (wifi's setup hotspot), the log port, the manifest and the import may differ
+    differ = sorted(k for k in reader if c.get(k) != reader.get(k)
+                    and k not in ("logger", "esphome", "update", "dashboard_import", "substitutions", "wifi"))
+    if differ:
+        problems.append(f"differs from the reader in {differ}")
+    return r("FW-239", feat, check, not problems, "; ".join(problems) or "USB_SERIAL_JTAG logger, reader-v2 manifest, "
+             f"otherwise the reader ({len(reader)} sections)", evidence="firmware-config/esphome/reader-v2-plain.out")
 
 
 def _find(items, **kw):

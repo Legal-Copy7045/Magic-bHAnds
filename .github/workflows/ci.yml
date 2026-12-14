@@ -115,7 +115,7 @@ jobs:
     # Read-only: the published firmware is attested in the sign job, after signing.
     permissions:
       contents: read
-    # The three firmwares build side by side.
+    # The four firmwares build side by side (the reader twice: DevKitC builds, and the reader board v2).
     strategy:
       fail-fast: false
       matrix:
@@ -124,6 +124,8 @@ jobs:
             dir: magicband-bridge
           - target: reader
             dir: magicband-reader
+          - target: reader-v2
+            dir: magicband-reader-v2
           - target: bp2
             dir: screek-bp2-poe
     env:
@@ -174,6 +176,13 @@ jobs:
                   -e 's#https://raw.githubusercontent.com/Legal-Copy7045/Magic-bHAnds/main/esphome/sounds/#sounds/#' \
                   magicband-reader.yaml > ci.yaml
               python3 ../.github/scripts/signed_build.py ci.yaml ci.yaml ;;
+            reader-v2)
+              # The reader's file, signed and with the hotspot as above, under the v2 wrapper (USB logging).
+              sed -e 's#magicband: github://.*magicband-addon.yaml@main#magicband: !include magicband-addon.yaml#' \
+                  -e 's#https://raw.githubusercontent.com/Legal-Copy7045/Magic-bHAnds/main/esphome/sounds/#sounds/#' \
+                  magicband-reader.yaml > ci-reader.yaml
+              python3 ../.github/scripts/signed_build.py ci-reader.yaml ci-reader.yaml
+              sed 's#!include magicband-reader.yaml#!include ci-reader.yaml#' magicband-reader-v2.yaml > ci.yaml ;;
             bp2)
               sed 's#magicband: github://.*magicband-addon.yaml@main#magicband: !include magicband-addon.yaml#' \
                 screek-bp2-poe.yaml > ci.yaml
@@ -226,6 +235,7 @@ jobs:
           python3 .github/scripts/make_site.py _site_check \
             bridge=builds/magicband-bridge/build=esphome/magicband-bridge.yaml \
             reader=builds/magicband-reader/build=esphome/magicband-reader.yaml \
+            reader-v2=builds/magicband-reader-v2/build=esphome/magicband-reader.yaml \
             bp2=builds/screek-bp2-poe/build=esphome/screek-bp2-poe.yaml
 
   # The release path. Signs the firmware with the project's key, then assembles the site and the release files
@@ -280,12 +290,14 @@ jobs:
           trap 'rm -f "$key"' EXIT
           (umask 077; printf '%s\n' "$OTA_SIGNING_KEY" > "$key")
           python3 .github/scripts/sign_firmware.py "$key" esphome/firmware-signing-key.pub.pem \
-            builds/magicband-bridge/build builds/magicband-reader/build builds/screek-bp2-poe/build
+            builds/magicband-bridge/build builds/magicband-reader/build builds/magicband-reader-v2/build \
+            builds/screek-bp2-poe/build
       - name: Assemble site
         run: |
           python3 .github/scripts/make_site.py _site \
             bridge=builds/magicband-bridge/build=esphome/magicband-bridge.yaml \
             reader=builds/magicband-reader/build=esphome/magicband-reader.yaml \
+            reader-v2=builds/magicband-reader-v2/build=esphome/magicband-reader.yaml \
             bp2=builds/screek-bp2-poe/build=esphome/screek-bp2-poe.yaml
       - name: Attest the published firmware
         if: github.ref == 'refs/heads/main'
@@ -305,6 +317,7 @@ jobs:
           path: |
             _site/firmware/*.bin
             _site/reader/firmware/*.bin
+            _site/reader-v2/firmware/*.bin
             _site/bp2/firmware/*.bin
   # Tests for the Home Assistant integration (custom_components/magicband).
   test-integration:

@@ -9,6 +9,11 @@
   docs: README.md
   match:
   - '^[a-z]+:(FW\-001|FW\-002|FW\-003|FW\-004|FW\-005|FW\-006|FW\-007|FW\-008) '
+- feature: Reader board v2 build (the reader with its log and Improv Wi-Fi setup on the native USB, own installer and update manifest)
+  since: 0.10.46
+  docs: hardware/reader-board-v2/main/README.md
+  match:
+  - '^[a-z]+:(FW\-239) '
 - feature: 'Firmware builds: bridge, reader and BP2 compile as in CI, 64 KB-padded and fit their partitions'
   since: 0.10.30
   docs: docs/security.md#devices-and-updates

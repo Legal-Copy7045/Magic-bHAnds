@@ -97,6 +97,12 @@
       <span slot="unsupported" class="warn">Your browser can't flash boards. Open this page in Chrome or Edge on a computer.</span>
       <span slot="not-allowed" class="warn">This page must be opened over HTTPS.</span>
     </esp-web-install-button>
+    <p style="margin:16px 0 12px"><strong>MagicBand Reader board v2:</strong> the one-board reader (ESP32-S3 module on the board, no dev board). The same reader firmware, set up over the board's own USB-C: plug that into this computer. See the <a href="https://github.com/Legal-Copy7045/Magic-bHAnds/blob/main/hardware/reader-board-v2/README.md">board v2 guide</a>.</p>
+    <esp-web-install-button manifest="reader-v2/manifest.json">
+      <button slot="activate">Install the reader (board v2)</button>
+      <span slot="unsupported" class="warn">Your browser can't flash boards. Open this page in Chrome or Edge on a computer.</span>
+      <span slot="not-allowed" class="warn">This page must be opened over HTTPS.</span>
+    </esp-web-install-button>
   </section>
 
 
@@ -104,7 +110,7 @@
     <h3>Before you click Install</h3>
     <ul>
       <li><strong>IPEX boards:</strong> click the antenna on before powering the board.</li>
-      <li>Plug the board into this computer through the USB-C port labelled <code>UART</code>, with a data cable. Disconnect any other power supply first.</li>
+      <li>Plug the board into this computer through the USB-C port labelled <code>UART</code> (the reader board v2 has just one USB-C: use that), with a data cable. Disconnect any other power supply first.</li>
       <li>Use Chrome or Edge on a desktop. Safari and Firefox can't flash boards.</li>
       <li>After flashing, enter your Wi-Fi details when asked. To change Wi-Fi later, no USB is needed: when the board can't reach its Wi-Fi for 2 minutes it starts an open hotspot (“MagicBand Reader Setup” or “MagicBand Bridge Setup”); join it from a phone and pick the new network. Or plug the board in here again, click its Install button and choose <strong>Change Wi-Fi</strong>.</li>
     </ul>
