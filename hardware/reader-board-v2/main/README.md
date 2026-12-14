@@ -81,7 +81,7 @@ Flash it with the ring plugged in or not; use the charger for normal running.
    | Via covering | Tented | |
    | Min via hole/diameter | 0.3 mm (0.4/0.45 mm) | The board's smallest via is 0.3 mm drill, 0.5 mm pad |
    | Board outline tolerance | ±0.2 mm (regular) | |
-   | Confirm production file | No | Use *Confirm parts placement* below instead |
+   | Confirm production file | **Yes** (about $1) | You see the final files before production, including where JLCPCB puts its tooling holes |
    | Mark on PCB | Remove Mark | Keeps JLCPCB's order number off the board (if it adds a charge, *Order number* is fine: there's room on the back) |
    | Electrical test | Flying probe fully test | |
    | Gold fingers, castellated holes, edge plating, blind slots, UL marking | No | |
@@ -93,11 +93,12 @@ Flash it with the ring plugged in or not; use the charger for normal running.
    | **PCBA type** | **Economic** | Standard needs at least 70 × 70 mm, so it grows the board to 70 × 70 with **edge rails** and charges more. If Economic is greyed out, check the surface finish (step 1) and hover *What's the difference?* for the reason |
    | Assembly side | Top side | Every part is on the top |
    | PCBA Qty | 5 (or 2, the least) | Fewer assembled boards cost less; the rest arrive bare |
-   | Edge rails/fiducials | None (Economic doesn't add them) | The board has no fiducials; Economic assembly lines up on the pads |
+   | Tooling holes | Added by JLCPCB | The board has none of its own. In the production file, check they're clear of the parts and of the ESP32's antenna strip (the bare top edge) |
    | **Confirm parts placement** | **Yes** | The new parts' rotations aren't confirmed yet: JLCPCB sends the placement for you to approve before it builds |
    | Stencil storage, fixture storage | No | |
    | Parts selection | By customer (self-service) | The BOM already names every LCSC part |
-   | Bake components, board cleaning, conformal coating, flying probe test, function test, photo confirmation, special stencil, nitrogen reflow | No | |
+   | Bake components, board cleaning, conformal coating, flying probe test, function test, photo confirmation, special stencil | No | |
+   | Nitrogen reflow soldering | Yes (for Economic) | Set by JLCPCB for Economic; leave it |
    | Packaging | Antistatic bubble film | |
    | Solder paste | High temp. | |
    | Depanel boards and edge rails | No | |
