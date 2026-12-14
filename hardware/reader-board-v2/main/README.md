@@ -69,19 +69,19 @@ Flash it with the ring plugged in or not; use the charger for normal running.
    | Setting | Value | Why |
    |---|---|---|
    | Base material, Layers | FR-4, 2 | |
-   | Dimensions | **46 × 46 mm** (as detected) | If it shows 70 × 70, Standard PCBA has added edge rails: see step 2 |
+   | Dimensions | 46 × 46 mm detected; JLCPCB changes it to **70 × 70** once Standard PCBA is on | Standard PCBA adds edge rails to reach 70 mm: see step 2 |
    | PCB Qty | 5 | The smallest order |
    | Delivery format | Single PCB | No panel, no rails |
    | PCB thickness | 1.6 mm | The housing and the USB-C plug are sized for it |
    | PCB colour | Green (or anything but black or white) | Green is the cheapest and quickest |
    | Silkscreen | White | |
    | Material type | FR4 TG135 | |
-   | **Surface finish** | **LeadFree HASL** | Not OSP (the new default): the likely reason Economic PCBA is greyed out, and HASL pads stay solderable for longer |
+   | **Surface finish** | **LeadFree HASL** | Not OSP (the new default): HASL pads stay solderable for longer |
    | Outer copper weight | 1 oz | The power tracks are sized for 1 oz |
    | Via covering | Tented | |
    | Min via hole/diameter | 0.3 mm (0.4/0.45 mm) | The board's smallest via is 0.3 mm drill, 0.5 mm pad |
    | Board outline tolerance | ±0.2 mm (regular) | |
-   | Confirm production file | **Yes** (about $1) | You see the final files before production, including where JLCPCB puts its tooling holes |
+   | Confirm production file | **Yes** (about $1) | You see the final files before production, including where JLCPCB puts the edge rails and tooling holes |
    | Mark on PCB | Remove Mark | Keeps JLCPCB's order number off the board (if it adds a charge, *Order number* is fine: there's room on the back) |
    | Electrical test | Flying probe fully test | |
    | Gold fingers, castellated holes, edge plating, blind slots, UL marking | No | |
@@ -90,22 +90,23 @@ Flash it with the ring plugged in or not; use the charger for normal running.
 
    | Setting | Value | Why |
    |---|---|---|
-   | **PCBA type** | **Economic** | Standard needs at least 70 × 70 mm, so it grows the board to 70 × 70 with **edge rails** and charges more. If Economic is greyed out, check the surface finish (step 1) and hover *What's the difference?* for the reason |
+   | **PCBA type** | **Standard** | JLCPCB places the ESP32-S3 module only with Standard PCBA (its parts and reflow limits), and says so when you pick Economic: choose **Switch**. Standard adds a $25 setup fee and needs 70 × 70 mm, so JLCPCB adds **edge rails** that break off |
    | Assembly side | Top side | Every part is on the top |
    | PCBA Qty | 5 (or 2, the least) | Fewer assembled boards cost less; the rest arrive bare |
-   | Tooling holes | Added by JLCPCB | The board has none of its own. In the production file, check they're clear of the parts and of the ESP32's antenna strip (the bare top edge) |
+   | Tooling holes, fiducials | Added by JLCPCB (on the edge rails) | The board has none of its own. In the production file, check none land on the board itself |
    | **Confirm parts placement** | **Yes** | The new parts' rotations aren't confirmed yet: JLCPCB sends the placement for you to approve before it builds |
    | Stencil storage, fixture storage | No | |
    | Parts selection | By customer (self-service) | The BOM already names every LCSC part |
    | Bake components, board cleaning, conformal coating, flying probe test, function test, photo confirmation, special stencil | No | |
-   | Nitrogen reflow soldering | Yes (for Economic) | Set by JLCPCB for Economic; leave it |
+   | Nitrogen reflow soldering | As JLCPCB sets it | |
    | Packaging | Antistatic bubble film | |
    | Solder paste | High temp. | |
-   | Depanel boards and edge rails | No | |
+   | **Depanel boards and edge rails** | **Yes** if offered for a small fee | The boards arrive at 46 × 46; otherwise snap the rails off along their V-cut |
+   | Edge rails | Added by JLCPCB, on the **top and bottom** edges | Not on the left: the USB-C shell sits 0.5 mm past the left edge. Check it in the production file |
 
-   Then upload **`fab/bom.csv`** and **`fab/cpl.csv`**. Economic PCBA takes
-   boards from 10 × 10 mm, one side, SMT and through-hole (the push-in
-   terminal), up to 50 boards. Leave the stencil off.
+   Then upload **`fab/bom.csv`** and **`fab/cpl.csv`**. Leave the stencil off.
+   (Economic PCBA would be cheaper, but JLCPCB won't place the ESP32-S3
+   module with it.)
 3. **Check the placement preview** for every part that can be the wrong way
    round. `cpl.csv` carries the corrections already known from the carrier
    (U1, U2, U3, and U4, the same SOT-23-6 as U3) and moves J1 1.3 mm into the
