@@ -68,8 +68,8 @@ def main() -> None:
         for i in range(-8, 9):
             L = (1.21 + 0.02 * i) * 1e-6
             print(f"  {L * 1e6:.2f} uH  {fmt(z_diff(L, args.R))}")
-        print("Resonance (largest real part) sits near 1.21 uH; tools/make_antenna_fp.py estimates the loop at"
-              " ~1.19-1.29 uH.")
+        print("Resonance (largest real part) sits near 1.21 uH; tools/make_antenna_fp.py estimates the V3 loop"
+              " at ~1.37 uH (1.42 by Mohan's formula).")
         return
     L, R = args.L * 1e-6, args.R
     print(f"antenna {args.L} uH, {R} ohm: fitted values give {fmt(z_diff(L, R))}")

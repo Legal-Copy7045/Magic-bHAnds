@@ -1,22 +1,23 @@
 # MagicBand Reader NFC board (KiCad)
 
-Part of the [reader board v2](../). A 50 × 50 mm, 2-layer board that replaces the
-off-the-shelf PN532 "V3" module (Elechouse style, 43 × 41 mm): a **PN532** NFC
-controller and a **printed 4-turn loop antenna**, every part fitted by JLCPCB, so
+Part of the [reader board v2](../). A 42.7 × 40.4 mm, 2-layer board that replaces the
+off-the-shelf PN532 "V3" module (Elechouse style) **at the V3's own size**, with
+the V3's loop antenna and mounting holes: a **PN532** NFC controller and a
+**printed 4-turn loop antenna**, every part fitted by JLCPCB, so
 there's nothing to solder. It plugs into the main board with a 4-wire **JST-PH**
 lead and talks I²C exactly like the module it replaces: the firmware
 (ESPHome `pn532_i2c`, address 0x24) doesn't change.
 
-It sits inside the 35-LED ring (78 mm opening; the board's diagonal is 71 mm),
+It sits inside the 35-LED ring (78 mm opening; the board's diagonal is 59 mm),
 behind the reader's face, **antenna side (the back, B.Cu) towards the user**.
 
 [Schematic (KiCad)](magicband-nfc.kicad_sch) ·
 [Front](docs/front.svg) · [Back](docs/back.svg) · [DRC report](fab/drc.rpt)
 
 > **Status: routed, design rules pass, not yet built.** Every net in the
-> schematic matches the board pin for pin. The RF values are copied from a
-> proven module but the antenna is new copper, so its tuning can only be
-> confirmed on the bench (it has spare pads for that, below). Order it as a
+> schematic matches the board pin for pin. The RF values and the loop are
+> both copied from the V3 module, but its tuning can only be confirmed on the
+> bench (it has spare pads for that, below). Order it as a
 > prototype (5 boards) and keep a V3 module until one reads bands well.
 
 ## What's on it
@@ -36,8 +37,8 @@ Back (B.Cu, facing the user): the antenna, and silkscreen only.
 | R8 | **Not fitted** (0 Ω option) | C17168 | Supply option, below |
 | D1, R9 | Green LED (KT-0603G) + 1 kΩ | C12624, C11702 | Power LED, on the 3.3 V rail |
 | TP1–TP3 | Test pads | | 3V3, DVDD, GND |
-| ANT1 | 4-turn loop, 44 × 44 mm outside | | Copper on the back, drawn by `tools/make_antenna_fp.py` |
-| H1–H4 | M2.5 holes, 3.5 mm in from each corner | | Outside the loop |
+| ANT1 | 4-turn loop, 41.4 × 39.1 mm outside: the V3's | | Copper on the back, drawn by `tools/make_antenna_fp.py` |
+| H1, H2 | M3 holes where the V3 has them | | Diagonally opposite, inside the loop: 7.4 mm from the left and 7.6 mm from the top edge, and 7.5 mm from the right and 7.6 mm from the bottom edge (27.8 × 25.2 mm apart), so the V3's standoffs fit |
 
 **No I²C pull-ups and no ESD parts here:** the main board has both (4.7 kΩ to
 3.3 V). **No ground pour anywhere:** a copper plane inside or near the loop acts
@@ -116,28 +117,35 @@ before the first order:
 | Crystal load C11 / C12 | 15 pF C0G | C1548 | 2 × (CL − stray) = 2 × (10 − ~3 pF). EH and DS draw 22 pF, for a crystal of unstated CL; with this 10 pF crystal, 22 pF would pull it about 40 ppm low (the PN532 allows ±480 ppm, so either works) |
 
 **One deliberate change: RQ = 1 Ω instead of 0 Ω.** This loop is wide copper
-(1 mm, ≈ 0.3 Ω), so without damping its Q would be several hundred and the
+(≈ 0.4 Ω), so without damping its Q would be several hundred and the
 match would only hold within about ±1 % of inductance. 1 Ω per side brings Q to
-≈ 45, close to NXP's usual target (≈ 35 for 106 kbit/s, the MagicBands' rate)
-and makes the tuning less touchy. The Elechouse loop's thinner track has more
-resistance of its own. For Elechouse's exact circuit, fit 0 Ω (C17168).
+≈ 40, close to NXP's usual target (≈ 35 for 106 kbit/s, the MagicBands' rate)
+and makes the tuning less touchy. For Elechouse's exact circuit, fit 0 Ω (C17168).
 
 ### The antenna
 
-4 turns, 44 × 44 mm outside, corners chamfered 8 mm (to clear the mounting
-holes), 1.0 mm track, 0.6 mm gap, on the back copper. The feed is at the middle
-of the bottom edge: each turn steps inward with a short jog, the **centre tap**
+**Copied from the V3.** Elechouse's drawing of the V3 (page 2 of the
+[schematic PDF](https://www.elechouse.com/elechouse/images/product/PN532_module_V3/PN532_shematic_drowing.pdf))
+dimensions the board (42.70 × 40.40 mm) and the holes, and draws the loop to
+scale; measured off it: **4 turns of 0.7 mm track at 1.0 mm pitch (0.3 mm
+gaps)**, the outer turn's centre-line 0.8–1.1 mm in from the board edge, corners
+chamfered about 3 mm. This board uses those numbers, with the loop centred (outer
+centre-line 1.0 mm in all round): 41.4 × 39.1 mm outside, inner opening
+34.0 × 31.7 mm, where all the parts sit. Two differences: the feed is at the
+middle of the bottom edge (the V3 feeds on its right side), and it's on the back
+copper. Each turn steps inward with a short jog at the feed, the **centre tap**
 is on the jog after two turns, and the outer end and centre tap reach the
-matching network inside the loop through a via and a short strip on the front.
-Inner opening 32 × 32 mm, where all the parts sit.
+matching network through a via and a short strip on the front.
 
-The Elechouse values need the loop to be **about 1.21 µH** (`tools/rf_match.py`
-prints the impedance against inductance). The loop was sized for that:
-`tools/make_antenna_fp.py` estimates **1.19 µH** by summing the partial
-inductances of the drawn tracks, and 1.29 µH by Mohan's square-spiral formula
-(which ignores the chamfers, so reads high); the feed strips add a little. So
-the first boards should be close, but an estimate is ±10 %, and at that
-distance the match can be well off: hence the spare pads.
+**Estimated inductance: 1.37 µH** (`tools/make_antenna_fp.py`, summing the
+partial inductances of the drawn tracks; Mohan's square-spiral formula gives
+1.42 µH). That is higher than the 1.21 µH at which the Elechouse values
+resonate in `tools/rf_match.py`'s model, so either the model (or the V3 drawing's
+scale) is off, or the V3 itself runs a little off resonance; cheap modules often
+do, and still read. The board is fitted with the V3's values, so it should
+behave like a V3. If range is short, the first thing to try is what the model
+suggests for 1.37 µH: **C21/C22 = 150 pF plus 22 pF on the spare pads C23/C24**
+(and 2.2 pF on C19/C20); see Antenna tuning.
 
 ## Ordering (JLCPCB)
 
@@ -201,7 +209,7 @@ where the network expects. Without a VNA:
    measure the inductance between the loop's two ends, **ANT1 pad 1 and pad 3**
    (the two inner pads R4 and R3 went to), with an LCR meter at 100 kHz (most
    hobby LCR meters; the centre tap doesn't matter for this). Expect
-   1.1–1.3 µH; subtract the meter's lead inductance (short its probes first).
+   1.2–1.45 µH; subtract the meter's lead inductance (short its probes first).
 2. **Look up the values:** `python3 tools/rf_match.py --L <µH>` prints the
    impedance with the fitted parts and the stocked capacitor combinations that
    bring it back to the target (≈ 40 Ω): a value for the **spare pads**
@@ -220,7 +228,7 @@ Handy 0603 C0G 50 V values at LCSC: 2.2 pF C1651, 3.3 pF C1660, 4.7 pF C1669,
 10 pF C1634, 22 pF C1653, 33 pF C1663, 47 pF C1671, 56 pF C1676, 100 pF C14858,
 150 pF C1645, 200 pF C1649, 220 pF C27675.
 
-Other things that cut range: metal behind or near the loop (screws, a metal
+Other things that cut range: metal behind or near the loop (metal standoffs beyond the V3's two, a metal
 face plate, the main board right behind it: keep 10 mm or more), and the LED
 ring's own copper (the board sits inside its opening, which is fine). If
 tuning doesn't help, try R8 = 0 Ω (above) and RQ = 0 Ω.

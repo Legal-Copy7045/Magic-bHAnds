@@ -4,8 +4,10 @@
 Writes an unrouted .kicad_pcb (footprints, nets, outline, antenna keep-outs, silkscreen) and the .kicad_pro
 with the net class the autorouter uses. build.sh then routes it with Freerouting.
 
-Board: 50 x 50 mm, 2 layers, 1.6 mm, 3 mm corner radius, four M2.5 holes 3.5 mm in from each corner
-(the board's diagonal is 70.7 mm, inside the LED ring's 78 mm opening).
+Board: 42.7 x 40.4 mm, 2 layers, 1.6 mm: the Elechouse PN532 V3 module's own outline (from its drawing),
+with its two M3 holes in the same places (diagonally opposite, 7.5/7.6 mm in from the top-left and the
+bottom-right edges, 27.8 x 25.2 mm apart), so the V3's standoffs fit. The loop is the V3's (make_antenna_fp.py).
+The diagonal is 59 mm, well inside the LED ring's 78 mm opening.
 
 Sides:
 - Back (B.Cu): the 4-turn loop antenna, the side that faces the user (behind the reader's face).
@@ -31,44 +33,48 @@ from netlist import CLEARANCE, PARTS, TRACK  # noqa: E402
 FPDIR = Path("/usr/share/kicad/footprints")
 LOCAL = Path(__file__).parent / "lib"
 X0, Y0 = 100.0, 80.0  # board origin on the page (mm)
-W = H = 50.0
+W, H = ant.BOARD_W, ant.BOARD_H
 CX, CY = W / 2, H / 2  # loop centre
-HOLE_IN = 3.5
+# The V3's mounting holes (its drawing: 7.50 mm from the right edge and 7.60 mm from the bottom, the other
+# 27.80 mm left and 25.20 mm up from it). M3, with a 3 mm keep-out round each for the screw head and standoff.
+HOLES = {"H1": (W - 7.5 - 27.8, H - 7.6 - 25.2), "H2": (W - 7.5, H - 7.6)}
+HOLE_KEEP = 3.0
+J1_LABEL_X = 3.4  # J1 pin names, on the front over the band (no front copper there)
 # Area inside the loop that tracks may use: the band's inner edge less a margin, and the inner turn's
 # chamfers (|x| + |y| <= INNER_CUT, centred coordinates).
 MARGIN = 0.5
-INNER = ant.band()[0] - MARGIN
-INNER_CUT = (ant.CUT - (ant.inset(ant.TURNS - 1) + ant.WIDTH / 2) * 2 ** 0.5) - MARGIN * 2 ** 0.5
+INNER_X, INNER_Y = (v - MARGIN for v in ant.band()[0])
+INNER_CUT = ant.band()[1] - MARGIN * 2 ** 0.5
 
 # ref: (x, y, rotation) from the board's top-left corner, front view.
 PLACE = {
     "ANT1": (CX, CY, 0),
-    "H1": (HOLE_IN, HOLE_IN, 0), "H2": (W - HOLE_IN, HOLE_IN, 0),
-    "H3": (HOLE_IN, H - HOLE_IN, 0), "H4": (W - HOLE_IN, H - HOLE_IN, 0),
+    "H1": (*HOLES["H1"], 0), "H2": (*HOLES["H2"], 0),
     # Lead connector (SMD, top entry), left of the regulator; pin 1 (GND) at the top.
-    "J1": (14.0, 17.0, 270), "C1": (21.0, 16.2, 0),
+    "J1": (9.9, 18.0, 270), "C1": (17.35, 11.40, 0),
     # 3.3 V regulator beside it
-    "U2": (22.6, 12.4, 0), "C2": (19.9, 12.0, 90), "C3": (25.4, 12.4, 90),
+    "U2": (18.95, 7.60, 0), "C2": (16.25, 7.20, 90), "C3": (21.75, 7.60, 90),
     # PN532 in the middle, rotated so pins 1-10 (TX, RX) face the antenna feed at the bottom edge
-    "U1": (25.5, 22.0, 90),
-    "C5": (27.4, 16.9, 0),                       # PVDD
-    "C7": (20.4, 19.4, 0), "R8": (20.4, 20.8, 0),  # DVDD, DVDD supply option
-    "R5": (20.4, 22.4, 0),                          # RSTPD_N pull-up
-    "C4": (20.4, 23.8, 0), "C6": (19.9, 25.6, 0),  # VBAT, DVDD
-    "C9": (22.2, 27.6, 90), "C10": (23.7, 27.6, 90), "C8": (27.0, 27.6, 90),  # TVDD, AVDD
+    "U1": (21.85, 17.20, 90),
+    "C5": (23.75, 12.10, 0),                       # PVDD
+    "C7": (16.75, 14.60, 0), "R8": (16.75, 16.00, 0),  # DVDD, DVDD supply option
+    "R5": (16.75, 17.60, 0),                          # RSTPD_N pull-up
+    "C4": (16.75, 19.00, 0), "C6": (16.0, 21.2, 90),  # VBAT, DVDD
+    "C9": (18.55, 22.80, 90), "C10": (20.05, 22.80, 90), "C8": (23.35, 22.80, 90),  # TVDD, AVDD
     # Crystal and host-interface straps on the right
-    "Y1": (32.6, 23.0, 0), "C11": (35.2, 21.4, 90), "C12": (35.2, 24.6, 90),
-    "R6": (30.2, 19.6, 0), "R7": (32.8, 18.6, 0),
+    "Y1": (29.95, 18.70, 0), "C11": (32.55, 17.10, 90), "C12": (32.55, 20.30, 90),
+    "R6": (26.60, 16.95, 0),  # in line with I0 (pin 16)
+    "R7": (29.15, 13.80, 0),
     # Receiver divider
-    "C13": (28.5, 27.6, 90), "R2": (29.9, 27.6, 90), "C14": (31.3, 27.6, 90), "R1": (32.7, 27.6, 90),
+    "C13": (24.85, 22.80, 90), "R2": (26.25, 22.80, 90), "C14": (27.65, 22.80, 90), "R1": (29.05, 22.80, 90),
     # Matching network: TX1 side on the left (to the loop's inner end B), TX2 side on the right (outer end A)
-    "L1": (21.5, 31.2, 0), "C15": (19.0, 31.2, 90), "C17": (16.6, 30.6, 0), "C19": (16.6, 32.4, 0),
-    "C21": (14.0, 31.2, 90), "C23": (12.4, 31.2, 90), "R3": (18.6, 35.8, 0),
-    "L2": (29.5, 31.2, 0), "C16": (32.0, 31.2, 90), "C18": (34.4, 30.6, 0), "C20": (34.4, 32.4, 0),
-    "C22": (37.0, 31.2, 90), "C24": (38.6, 31.2, 90), "R4": (32.4, 35.8, 0),
+    "L1": (17.85, 27.00, 0), "C15": (15.35, 27.00, 90), "C17": (12.95, 26.40, 0), "C19": (12.95, 28.20, 0),
+    "C21": (10.35, 27.00, 90), "C23": (8.75, 27.00, 90), "R3": (14.95, 31.00, 0),
+    "L2": (25.85, 27.00, 0), "C16": (28.35, 27.00, 90), "C18": (30.75, 26.40, 0), "C20": (30.75, 28.20, 0),
+    "C22": (33.35, 27.00, 90), "C24": (34.95, 27.00, 90), "R4": (28.75, 31.00, 0),
     # Power LED and test points, top right
-    "R9": (37.4, 17.0, 0), "D1": (37.4, 15.4, 180),
-    "TP1": (29.0, 11.2, 0), "TP2": (32.0, 11.2, 0), "TP3": (35.0, 11.2, 0),
+    "R9": (33.75, 12.20, 0), "D1": (33.75, 10.60, 180),
+    "TP1": (25.35, 6.40, 0), "TP2": (28.35, 6.40, 0), "TP3": (31.35, 6.40, 0),
 }
 
 
@@ -80,7 +86,7 @@ def pt(x: float, y: float) -> pcbnew.VECTOR2I:
     return pcbnew.VECTOR2I(mm(X0 + x), mm(Y0 + y))
 
 
-def add_outline(board: pcbnew.BOARD, r: float = 3.0) -> None:
+def add_outline(board: pcbnew.BOARD, r: float = 1.0) -> None:
     def seg(a, b):
         s = pcbnew.PCB_SHAPE(board)
         s.SetShape(pcbnew.SHAPE_T_SEGMENT)
@@ -134,15 +140,20 @@ def add_keepout(board: pcbnew.BOARD, pts: list[tuple[float, float]], name: str) 
 def antenna_keepouts(board: pcbnew.BOARD) -> None:
     """The band, as four strips round the edges plus a triangle in each inner corner (the inner turn's
     chamfers), leaving the octagon inside the loop free for routing."""
-    lo, hi = CX - INNER, CX + INNER
-    add_keepout(board, [(0, 0), (W, 0), (W, lo), (0, lo)], "antenna band top")
-    add_keepout(board, [(0, hi), (W, hi), (W, H), (0, H)], "antenna band bottom")
-    add_keepout(board, [(0, lo), (lo, lo), (lo, hi), (0, hi)], "antenna band left")
-    add_keepout(board, [(hi, lo), (W, lo), (W, hi), (hi, hi)], "antenna band right")
-    d = 2 * INNER - INNER_CUT  # leg of each corner triangle
+    x0, x1, y0, y1 = CX - INNER_X, CX + INNER_X, CY - INNER_Y, CY + INNER_Y
+    add_keepout(board, [(0, 0), (W, 0), (W, y0), (0, y0)], "antenna band top")
+    add_keepout(board, [(0, y1), (W, y1), (W, H), (0, H)], "antenna band bottom")
+    add_keepout(board, [(0, y0), (x0, y0), (x0, y1), (0, y1)], "antenna band left")
+    add_keepout(board, [(x1, y0), (W, y0), (W, y1), (x1, y1)], "antenna band right")
+    d = INNER_X + INNER_Y - INNER_CUT  # leg of each corner triangle
     for sx, sy, name in ((-1, -1, "top left"), (1, -1, "top right"), (-1, 1, "bottom left"), (1, 1, "bottom right")):
-        cx, cy = CX + sx * INNER, CY + sy * INNER
+        cx, cy = CX + sx * INNER_X, CY + sy * INNER_Y
         add_keepout(board, [(cx, cy), (cx - sx * d, cy), (cx, cy - sy * d)], f"antenna chamfer {name}")
+    # round the mounting holes (inside the loop, where the V3 has them): screw heads and standoffs
+    import math
+    for ref, (hx, hy) in HOLES.items():
+        add_keepout(board, [(hx + HOLE_KEEP * math.cos(a * math.pi / 8), hy + HOLE_KEEP * math.sin(a * math.pi / 8))
+                            for a in range(16)], f"mounting hole {ref}")
 
 
 def add_text(board, text, x, y, size=1.0, layer=pcbnew.F_SilkS, angle=0):
@@ -256,18 +267,18 @@ def main(out: Path) -> None:
     j1 = sorted((p for p in board.FindFootprintByReference("J1").Pads() if p.GetNumber().isdigit()),
                 key=lambda p: int(p.GetNumber()))
     for pad, name in zip(j1, ("GND", "5V", "SDA", "SCL")):
-        add_text(board, name, 7.4, pcbnew.ToMM(pad.GetPosition().y) - Y0, 0.8)
-    add_text(board, "PWR", 34.9, 15.4, 0.8)
+        add_text(board, name, J1_LABEL_X, pcbnew.ToMM(pad.GetPosition().y) - Y0, 0.8)
+    d1 = board.FindFootprintByReference("D1").GetPosition()
+    add_text(board, "PWR", pcbnew.ToMM(d1.x) - X0 - 2.5, pcbnew.ToMM(d1.y) - Y0, 0.8)
     for ref, name in (("TP1", "3V3"), ("TP2", "DVDD"), ("TP3", "GND")):
         p = board.FindFootprintByReference(ref).GetPosition()
         add_text(board, name, pcbnew.ToMM(p.x) - X0, pcbnew.ToMM(p.y) - Y0 + 1.6, 0.8)
-    add_text(board, "MagicBand Reader NFC v1.0", CX, 48.8, 0.9)
-    add_text(board, "PN532, I2C address 0x24", CX, 1.6, 0.8)
     # Back = the side that faces the user
-    add_text(board, "MagicBand Reader NFC v1.0", CX, 20.0, 1.2, pcbnew.B_SilkS)
-    add_text(board, "THIS SIDE FACES THE READER FRONT", CX, 23.0, 1.0, pcbnew.B_SilkS)
-    add_text(board, "github.com/Legal-Copy7045/Magic-bHAnds", CX, 26.0, 0.8, pcbnew.B_SilkS)
-    add_text(board, "No metal or ground plane over the loop", CX, 29.0, 0.8, pcbnew.B_SilkS)
+    add_text(board, "MagicBand Reader NFC v1.0", CX, CY - 6.0, 1.2, pcbnew.B_SilkS)
+    add_text(board, "PN532, I2C address 0x24", CX, CY - 3.5, 0.8, pcbnew.B_SilkS)
+    add_text(board, "THIS SIDE FACES THE READER FRONT", CX, CY - 1.0, 1.0, pcbnew.B_SilkS)
+    add_text(board, "github.com/Legal-Copy7045/Magic-bHAnds", CX, CY + 1.5, 0.8, pcbnew.B_SilkS)
+    add_text(board, "No metal or ground plane over the loop", CX, CY + 4.0, 0.8, pcbnew.B_SilkS)
 
     pcbnew.SaveBoard(str(out), board)
     print(f"wrote {out} with {len(PARTS)} footprints and {len(nets)} nets")
@@ -285,7 +296,7 @@ def check(board: pcbnew.BOARD) -> None:
                 continue
             x = pcbnew.ToMM(pad.GetPosition().x) - X0 - CX
             y = pcbnew.ToMM(pad.GetPosition().y) - Y0 - CY
-            if max(abs(x), abs(y)) > INNER or abs(x) + abs(y) > INNER_CUT:
+            if abs(x) > INNER_X or abs(y) > INNER_Y or abs(x) + abs(y) > INNER_CUT:
                 bad.append(f"{fp.GetReference()}.{pad.GetNumber()}")
     if bad:
         raise SystemExit(f"pads outside the area inside the loop: {bad}")

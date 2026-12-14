@@ -117,7 +117,7 @@ PARTS = [
     res("R3", "1R", "0402WGF100KTCE", "C25086", "ANT1", "LOOP_B"),
     res("R4", "1R", "0402WGF100KTCE", "C25086", "ANT2", "LOOP_A"),
     # The loop (tools/make_antenna_fp.py): ends to the matching network, centre tap to ground.
-    dict(ref="ANT1", sym="MagicbHAnds:NFC_Loop_CT", value="NFC loop 4T 44 mm", fp="MagicbHAnds:NFC_Loop_4T_44x44mm",
+    dict(ref="ANT1", sym="MagicbHAnds:NFC_Loop_CT", value="NFC loop 4T (Elechouse V3)", fp="MagicbHAnds:NFC_Loop_4T_42.7x40.4mm",
          mpn="", lcsc="", asm="none", pins={"1": "LOOP_A", "2": GND, "3": "LOOP_B"}),
     # Receiver: from the TX2-side filter output through 1.6k + 1 nF to RX, RX biased from VMID through 1k,
     # VMID decoupled 100 nF (EH R5, C15, R4, C13; DS Fig 51 draws the same divider, 1k / 2.7k / 1 nF).
@@ -137,9 +137,10 @@ PARTS = [
     dict(ref="TP3", sym="Connector:TestPoint", value="GND", fp="TestPoint:TestPoint_Pad_D1.0mm",
          mpn="", lcsc="", asm="none", pins={"1": GND}),
 ] + [
-    dict(ref=f"H{i}", sym="Mechanical:MountingHole", value="M2.5", fp="MountingHole:MountingHole_2.7mm_M2.5",
+    # The Elechouse V3's two holes (M3), in the same places (make_pcb.py HOLES), so its standoffs fit.
+    dict(ref=f"H{i}", sym="Mechanical:MountingHole", value="M3", fp="MountingHole:MountingHole_3.2mm_M3",
          mpn="", lcsc="", asm="none", pins={})
-    for i in range(1, 5)
+    for i in range(1, 3)
 ]
 
 PWR_FLAGS = [V5, GND, DVDD]

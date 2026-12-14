@@ -78,7 +78,7 @@ def antenna() -> str:
     return '''  (symbol "NFC_Loop_CT" (in_bom no) (on_board yes)
     (property "Reference" "ANT" (at 0 6.35 0) (effects (font (size 1.27 1.27))))
     (property "Value" "NFC_Loop_CT" (at 0 -6.35 0) (effects (font (size 1.27 1.27))))
-    (property "Footprint" "MagicbHAnds:NFC_Loop_4T_44x44mm" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Footprint" "MagicbHAnds:NFC_Loop_4T_42.7x40.4mm" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
     (property "ki_description" "13.56 MHz PCB loop antenna with centre tap (pin 2)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
     (symbol "NFC_Loop_CT_0_1"
