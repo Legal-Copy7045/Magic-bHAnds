@@ -23,6 +23,9 @@ Home Assistant integration share one version number.
 - **Privacy guard:** text files inside a `.zip` are now checked for
   credentials, and a `.zip` holding a secrets file (such as `secrets.yaml`)
   is reported.
+- **Board v2 files:** random KiCad IDs with long digit runs are redrawn
+  (`fix_ids.py`, now part of each board's build), so they can't be mistaken
+  for private numbers. One did, and it held up this release.
 
 ## [0.10.45] - 2026-11-30
 

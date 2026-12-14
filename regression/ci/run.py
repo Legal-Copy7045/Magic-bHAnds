@@ -938,6 +938,23 @@ def fab_checks() -> None:
             assert j["Layer"] == k["Layer"] == "Top", ref
         return f"{len(jlc)} parts; offsets {off}; rotations {rot}"
 
+    @check("CI-067", "Reader board v2 PCBs: KiCad files (hardware/reader-board-v2/*/tools/fix_ids.py)",
+           "No KiCad ID (uuid/tstamp) in the board v2 boards and schematics has a run of five or more digits, and every "
+           "board's build.sh runs fix_ids.py (a random ID once matched a private term and stopped the 0.10.46 release)")
+    def _():
+        idre = re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b")
+        v2 = REPO / "hardware" / "reader-board-v2"
+        boards = sorted(p.parent.parent for p in v2.glob("*/tools/build.sh"))
+        assert boards, "no board v2 builds found"
+        files = 0
+        for b in boards:
+            assert "tools/fix_ids.py" in (b / "tools" / "build.sh").read_text(), f"{b.name}: build.sh doesn't run fix_ids.py"
+            for f in sorted(b.glob("*.kicad_[ps][cc][bh]")):
+                bad = [m for m in idre.findall(f.read_text()) if re.search(r"\d{5}", m)]
+                assert not bad, f"{f.relative_to(REPO)}: {len(bad)} ID(s) with a long digit run: run tools/fix_ids.py"
+                files += 1
+        return f"{len(boards)} boards, {files} files"
+
 
 # ---------------------------------------------------------------------------- workflows
 

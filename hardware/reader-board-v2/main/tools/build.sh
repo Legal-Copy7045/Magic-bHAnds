@@ -21,6 +21,7 @@ python3 tools/export_dsn.py $B.kicad_pcb "$WORK/board.dsn"
 xvfb-run -a java -jar "$FREEROUTING" -de "$WORK/board.dsn" -do "$WORK/board.ses" -mp 100 -mt 1
 python3 tools/import_ses.py $B.kicad_pcb "$WORK/board.ses"
 python3 tools/make_pcb.py --classes $B.kicad_pcb   # net classes back into the project file (saving the board drops them)
+python3 tools/fix_ids.py $B.kicad_pcb $B.kicad_sch   # no long digit runs in KiCad IDs (they can look like private numbers)
 python3 tools/check_widths.py $B.kicad_pcb
 kicad-cli sch export netlist --format kicadsexpr -o "$WORK/sch.net" $B.kicad_sch >/dev/null
 python3 tools/check_netlist.py $B.kicad_pcb "$WORK/sch.net"
