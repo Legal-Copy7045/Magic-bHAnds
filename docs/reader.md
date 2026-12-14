@@ -102,7 +102,11 @@ before plugging USB in later.
 ## Install
 
 **Web installer: https://legal-copy7045.github.io/Magic-bHAnds/** (choose
-*Install the reader*).
+*Install the reader*). On the [one-board reader (board v2)](../hardware/reader-board-v2/)
+choose *Install the reader (board v2)* under *Other boards* instead: its only
+USB-C is the ESP32-S3's own USB, so that build puts the log and the Wi-Fi
+setup there (`esphome/magicband-reader-v2.yaml`). It is otherwise the same
+reader and updates from its own manifest.
 
 Install the firmware **before wiring anything else to the ESP32**, as step
 1 of the build

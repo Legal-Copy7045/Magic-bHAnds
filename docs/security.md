@@ -530,7 +530,10 @@ wrong or its limits no longer hold.
   compressed streams inside other binaries (PDF streams, compressed PNG text,
   fonts), files over 20 MB, or archives other than `.zip`, reports a binary
   file whose content it has already checked in the same run only once, and it
-  only knows the private terms the owner listed. Pull requests are checked
+  only knows the private terms the owner listed. In binary files it looks
+  only for the private terms, not for credentials (random bytes would set
+  off the credential patterns); text files inside a `.zip` are checked for
+  both, and a `.zip` holding a secrets file by name is reported. Pull requests are checked
   without the private terms (the secret is limited to `main`), so a term in a
   pull request is first reported by the run after it merges. *Limits:* strip metadata from images
   and documents before adding them, and run the guard locally with your

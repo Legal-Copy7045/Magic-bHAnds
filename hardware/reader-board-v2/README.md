@@ -28,9 +28,10 @@ PN532 at the same I²C address. Install it from the web installer's
 
 ## Before you order
 
-- **Assembly: JLCPCB Economic PCBA**, for both boards. Standard PCBA needs
-  70 × 70 mm boards or a panel; Economic takes small boards, single-sided, SMT
-  and through-hole, up to 50 boards.
+- **Assembly:** the main board needs **JLCPCB Standard PCBA**: JLCPCB places
+  the ESP32-S3 module only with Standard. That adds a $25 setup fee and edge
+  rails to reach 70 × 70 mm, which break off. The NFC board can use the cheaper
+  **Economic PCBA** (small boards, single-sided, SMT and through-hole).
 - **Check every rotation in JLCPCB's placement preview** and note any
   correction in that board's `tools/make_fab.py`: the parts new on v2 have no
   confirmed correction yet. Main board: U5, U6, U7, C5, J2, J3, J4, SW2. NFC

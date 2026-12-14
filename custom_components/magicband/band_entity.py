@@ -75,7 +75,9 @@ class BandEntity(Entity):
         if info is None:
             return
         dev_reg = dr.async_get(self.hass)
-        device = dev_reg.async_get_or_create(config_entry_id=self.platform.config_entry.entry_id, **info)
+        # Newer Home Assistant makes DeviceInfo a dataclass and warns on ** unpacking; older ones have a TypedDict.
+        fields = info.as_dict() if hasattr(info, "as_dict") else dict(info)
+        device = dev_reg.async_get_or_create(config_entry_id=self.platform.config_entry.entry_id, **fields)
         old = self.registry_entry.device_id
         if old != device.id:
             old_device = dev_reg.async_get(old) if old else None

@@ -3,6 +3,27 @@
 All notable changes to MagicbHAnds. The bridge firmware, reader firmware and
 Home Assistant integration share one version number.
 
+## [0.10.46] - 2026-12-14
+
+### Added
+- **Reader (board v2):** a firmware build for the one-board reader
+  (`hardware/reader-board-v2/`), whose only USB-C is the ESP32-S3's own USB.
+  It is the reader with its log and the installer's Wi-Fi setup on that
+  port, its own **Install the reader (board v2)** button under *Other
+  boards*, and its own update manifest (`reader-v2/`). Existing readers are
+  unchanged.
+
+### Fixed
+- **Home Assistant log:** MagicbHAnds no longer triggers Home Assistant's
+  "calls `DeviceInfo.keys()` or unpacks it" warning when it moves a band's
+  entities to the band's device.
+- **Release safety:** the board v2 build stops if it isn't built from the
+  signed reader file, and the regression suite now checks the signed board v2
+  build too (signed updates and the setup hotspot).
+- **Privacy guard:** text files inside a `.zip` are now checked for
+  credentials, and a `.zip` holding a secrets file (such as `secrets.yaml`)
+  is reported.
+
 ## [0.10.45] - 2026-11-30
 
 ### Changed

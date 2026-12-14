@@ -7,6 +7,7 @@ Products:
   bridge -> manifest.json and firmware/ at the site root (kept there so
             existing bridges' update checks keep working)
   reader -> reader/manifest.json and reader/firmware/
+  reader-v2 -> reader-v2/manifest.json and reader-v2/firmware/ (the reader board v2)
   bp2    -> bp2/manifest.json and bp2/firmware/
 
 Each manifest serves two purposes:
@@ -39,6 +40,9 @@ RELEASES = "https://github.com/Legal-Copy7045/Magic-bHAnds/releases"
 PRODUCTS = {
     "bridge": ("MagicBand Bridge", "magicband-bridge", ""),
     "reader": ("MagicBand Reader", "magicband-reader", "reader/"),
+    # The reader board v2: the reader's firmware with the log and Wi-Fi setup on the ESP32-S3's own USB.
+    # Its version is the reader's (esphome/magicband-reader-v2.yaml includes magicband-reader.yaml).
+    "reader-v2": ("MagicBand Reader (board v2)", "magicband-reader-v2", "reader-v2/"),
     "bp2": ("SCREEK BP2-POE + MagicBand", "screek-bp2-poe", "bp2/"),
 }
 

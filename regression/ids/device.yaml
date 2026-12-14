@@ -186,3 +186,4 @@ FW-235: "The cap follows the colour shown: 35 LEDs at budget 24 run red, green a
 FW-236: "shown_elements: a light show counts as red, green and blue all on (also on RGBW rings: shows never light the white element), one-colour effects go by their colour, off is 0, NaN is the worst case, out-of-range clamped"
 FW-237: "power_test_load_shown: full white at full brightness with no effect (all four elements on RGBW) holds the test; dimmed, an effect, a colour or off stops it"
 FW-238: "An expired pairing request never confirms, even across the millis() wrap (24.9 and 49.7 days), and the reader forgets it after the cooldown; a request made just before the wrap still confirms (SEC-001)"
+FW-239: "magicband-reader-v2.yaml resolves to the reader with the log and Improv on the ESP32-S3's native USB, its own name and the reader-v2/ update manifest; signed as CI builds it, it keeps the reader's signed updates and setup hotspot"
