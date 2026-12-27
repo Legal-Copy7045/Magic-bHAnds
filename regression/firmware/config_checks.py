@@ -127,7 +127,7 @@ def reader_v2_check(reader: dict | None, reader_signed: dict | None = None) -> d
         if (c.get("esphome") or {}).get("name") != "magicband-reader-v2":
             problems.append(f"{variant}: name {(c.get('esphome') or {}).get('name')}")
         sources = [u.get("source") for u in as_list(c.get("update"))]
-        if not sources or any(s != "https://legal-copy7045.github.io/Magic-bHAnds/reader-v2/manifest.json" for s in sources):
+        if not sources or any(s != "https://magicbands.suspicious-goose.com/reader-v2/manifest.json" for s in sources):
             problems.append(f"{variant}: update source {sources}")
         if "improv_serial" not in c:
             problems.append(f"{variant}: no improv_serial")
@@ -181,10 +181,10 @@ def device_invariants(d: str, plain: dict | None, signed: dict | None, tz: list[
         if not u:
             return "no update entity with id firmware_update"
         u = u[0]
-        if u.get("platform") != "http_request" or not str(u.get("source", "")).startswith("https://legal-copy7045.github.io/"):
+        if u.get("platform") != "http_request" or not str(u.get("source", "")).startswith("https://magicbands.suspicious-goose.com/"):
             return f"platform {u.get('platform')}, source {u.get('source')}"
     f = each(upd)
-    out.append(r(ids[0], "Firmware updates", f"{LABEL[d]}: update entity firmware_update (http_request, HTTPS manifest on the project's Pages site)", not f, "; ".join(f) or "present in both variants"))
+    out.append(r(ids[0], "Firmware updates", f"{LABEL[d]}: update entity firmware_update (http_request, HTTPS manifest at the project's own address)", not f, "; ".join(f) or "present in both variants"))
 
     # b automatic updates switch
     def sw(c):

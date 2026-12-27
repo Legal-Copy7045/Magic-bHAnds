@@ -12,11 +12,11 @@ substitutions:
   timezone: America/New_York
   name: magicband-bridge
   friendly_name: MagicBand Bridge
-  project_version: "0.10.46"
+  project_version: "0.10.47"
   # (The magicband component's source is the add-on's `component_source`
   # substitution; CI and local builds override it with
   # `-s component_source ../components`.)
-  firmware_manifest: https://legal-copy7045.github.io/Magic-bHAnds/manifest.json
+  firmware_manifest: https://magicbands.suspicious-goose.com/manifest.json
 
 packages:
   # MagicBand component, actions, Command entity, light and buttons.

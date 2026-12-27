@@ -3,7 +3,7 @@
 # BP2-POE 26.01.23-A), keeping its Scan Interval / Scan Window controls
 # (Home Assistant sets active or passive scanning), plus the shared MagicBand add-on.
 #
-# Install: the web installer (https://legal-copy7045.github.io/Magic-bHAnds/)
+# Install: the web installer (https://magicbands.suspicious-goose.com/)
 # over USB-C, or the ESPHome Device Builder. No secrets needed. Later updates
 # come from GitHub through Home Assistant's Firmware update entity.
 # To go back to factory firmware, use SCREEK's web installer or a backup.
@@ -13,8 +13,8 @@ substitutions:
   timezone: America/New_York
   name: screek-bp2-poe
   friendly_name: SCREEK BP2-POE
-  project_version: "0.10.46"
-  firmware_manifest: https://legal-copy7045.github.io/Magic-bHAnds/bp2/manifest.json
+  project_version: "0.10.47"
+  firmware_manifest: https://magicbands.suspicious-goose.com/bp2/manifest.json
 
 packages:
   # MagicBand component, actions, Command entity, light and buttons.

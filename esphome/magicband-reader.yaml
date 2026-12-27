@@ -14,7 +14,7 @@
 # A start-up sound plays on boot. Sound files: see docs/reader.md.
 #
 # Hardware and wiring: docs/reader.md
-# Install: the web installer (https://legal-copy7045.github.io/Magic-bHAnds/)
+# Install: the web installer (https://magicbands.suspicious-goose.com/)
 # needs no secrets: Wi-Fi is set in the browser, and Home Assistant discovers
 # the reader. "Take control" in the ESPHome Device Builder to customise it.
 
@@ -23,8 +23,8 @@ substitutions:
   timezone: America/New_York
   name: magicband-reader
   friendly_name: MagicBand Reader
-  project_version: "0.10.46"
-  firmware_manifest: https://legal-copy7045.github.io/Magic-bHAnds/reader/manifest.json
+  project_version: "0.10.47"
+  firmware_manifest: https://magicbands.suspicious-goose.com/reader/manifest.json
   # LED ring or strip. These are only the first-boot defaults: "LED count" and
   # "LED colour order" are settings on the reader's device page, so the web
   # installer's firmware fits any ring. With more than 24 LEDs the reader caps

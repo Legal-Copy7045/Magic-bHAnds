@@ -32,7 +32,7 @@ Each starts by flashing the bare ESP32 and checks every stage as you go. A
 bridge needs no extra hardware.
 
 1. **Flash the firmware** from the web installer:
-   **https://legal-copy7045.github.io/Magic-bHAnds/**. Choose *Install the
+   **https://magicbands.suspicious-goose.com/**. Choose *Install the
    bridge* or *Install the reader*, then enter your Wi-Fi details. No YAML is
    needed. To change Wi-Fi later, the device starts a setup hotspot when it
    can't reach its Wi-Fi for 2 minutes (or use the web installer over USB).

@@ -68,7 +68,7 @@ Full list with alternatives: [shopping list](../shopping-list.md).
 2. Plug the ESP32 into your computer with the data cable, using the port
    labelled **UART** (or **COM**). Nothing else connected.
 3. In Chrome or Edge, open the
-   [web installer](https://legal-copy7045.github.io/Magic-bHAnds/), click
+   [web installer](https://magicbands.suspicious-goose.com/), click
    **Install the reader**, pick the port, and install.
 4. When asked, enter your Wi-Fi name and password.
 5. In Home Assistant, a **Discovered** notification appears for

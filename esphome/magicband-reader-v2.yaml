@@ -13,7 +13,7 @@ substitutions:
   # Its own name (magicband-reader-v2-<MAC end>) and update channel; the
   # integration still recognises it as a reader (the project name is unchanged).
   name: magicband-reader-v2
-  firmware_manifest: https://legal-copy7045.github.io/Magic-bHAnds/reader-v2/manifest.json
+  firmware_manifest: https://magicbands.suspicious-goose.com/reader-v2/manifest.json
 
 packages:
   reader: !include magicband-reader.yaml
