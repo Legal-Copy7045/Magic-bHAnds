@@ -31,7 +31,7 @@ OUT = ROOT / "regression" / "out"
 VERSION = (ROOT / "VERSION").read_text().strip()
 PUB = ROOT / "esphome" / "firmware-signing-key.pub.pem"
 RELEASES = "https://github.com/Legal-Copy7045/Magic-bHAnds/releases/download"
-SITE = "https://legal-copy7045.github.io/Magic-bHAnds"
+SITE = "https://magicbands.suspicious-goose.com"
 PRODUCTS = {  # release file prefix, site sub-path, Home Assistant device model
     "magicband-bridge": ("", "magicband-bridge"),
     "magicband-reader": ("reader/", "magicband-reader"),

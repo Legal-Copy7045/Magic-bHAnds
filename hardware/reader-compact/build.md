@@ -52,7 +52,7 @@ trigger at the same time.
 
 ### 1. Flash the ESP32
 
-Install from the [web installer](https://legal-copy7045.github.io/Magic-bHAnds/)
+Install from the [web installer](https://magicbands.suspicious-goose.com/)
 over the **UART** port and enter Wi-Fi. Home Assistant discovers the reader
 (ESPHome): add it, and leave **Allow the device to perform Home Assistant
 actions** (ESPHome → the reader → Configure) **off**: tag scans don't need

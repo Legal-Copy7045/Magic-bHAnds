@@ -3,6 +3,15 @@
 All notable changes to MagicbHAnds. The bridge firmware, reader firmware and
 Home Assistant integration share one version number.
 
+## [0.10.47] - 2026-12-27
+
+### Changed
+- **Firmware updates:** the bridge, both readers and the SCREEK BP2-POE look for
+  updates at `magicbands.suspicious-goose.com`, which is also the web
+  installer's new address. The files and their signatures are made the same
+  way as before, and the old address keeps working for devices that haven't
+  updated yet.
+
 ## [0.10.46] - 2026-12-14
 
 ### Added

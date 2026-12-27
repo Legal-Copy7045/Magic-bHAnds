@@ -49,7 +49,7 @@ re-crimped or crossed over.
 
 GPIOs are the reader firmware's: I²S LRC 5, BCLK 6, DIN 7; I²C SDA 8, SCL 9;
 LEDs 10. The firmware doesn't change: install the standard reader from the
-[web installer](https://legal-copy7045.github.io/Magic-bHAnds/).
+[web installer](https://magicbands.suspicious-goose.com/).
 
 ## Connectors and leads
 

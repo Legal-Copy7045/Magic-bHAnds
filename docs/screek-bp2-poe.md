@@ -59,7 +59,7 @@ encrypted, and Home Assistant gives the board its own key when it first
 connects.
 
 **From the web installer:** plug the BP2-POE's USB-C into your computer, open
-https://legal-copy7045.github.io/Magic-bHAnds/ in Chrome or Edge, and click
+https://magicbands.suspicious-goose.com/ in Chrome or Edge, and click
 **Install on a BP2-POE**. Then connect Ethernet/PoE.
 
 **From the ESPHome Device Builder** (e.g. if it's already running ESPHome

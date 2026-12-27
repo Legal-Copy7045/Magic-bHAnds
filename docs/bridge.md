@@ -11,7 +11,7 @@ effect. Use more bridges for more coverage.
 
 ## Install
 
-**Web installer: https://legal-copy7045.github.io/Magic-bHAnds/**
+**Web installer: https://magicbands.suspicious-goose.com/**
 
 1. **Prepare the board.** On IPEX boards, click the antenna on first. Plug into
    your computer through the USB-C port labelled **UART**, using a data cable.

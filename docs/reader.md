@@ -101,7 +101,7 @@ before plugging USB in later.
 
 ## Install
 
-**Web installer: https://legal-copy7045.github.io/Magic-bHAnds/** (choose
+**Web installer: https://magicbands.suspicious-goose.com/** (choose
 *Install the reader*). On the [one-board reader (board v2)](../hardware/reader-board-v2/)
 choose *Install the reader (board v2)* under *Other boards* instead: its only
 USB-C is the ESP32-S3's own USB, so that build puts the log and the Wi-Fi

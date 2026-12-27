@@ -45,7 +45,7 @@ and open the web installer's **Logs & console** (on a built reader, unplug the
 ESP32's 5 V wire first). The log shows warnings and errors, never band IDs.
 
 1. **Board and firmware.** Install from the
-   [web installer](https://legal-copy7045.github.io/Magic-bHAnds/), set up
+   [web installer](https://magicbands.suspicious-goose.com/), set up
    Wi-Fi, and add the device in Home Assistant. The device page shows the
    firmware version.
 2. **NFC reader.** No `Error sending version command` in the start-up log
