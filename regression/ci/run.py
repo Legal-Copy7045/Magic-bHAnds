@@ -959,7 +959,7 @@ def fab_checks() -> None:
 # ---------------------------------------------------------------------------- workflows
 
 F_WF = "Release pipeline security (.github/workflows/ci.yml)"
-STD_WF = "Legal-Copy7045/project-standards/.github/workflows/"
+STD_WF = "suspicious-goose/project-standards/.github/workflows/"
 STD_PIN = "d2fcec8728f2702eb52df5a553baf2976ed6e5cf"  # v1.4.0
 STD_PINS = {STD_PIN}
 SHA_PIN = re.compile(r"^[\w.-]+/[\w./-]+@[0-9a-f]{40}$")
