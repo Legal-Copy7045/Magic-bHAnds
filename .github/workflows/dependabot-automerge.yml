@@ -33,4 +33,4 @@ jobs:
       contents: write
       pull-requests: write
       checks: read
-    uses: suspicious-goose/project-standards/.github/workflows/dependabot-automerge.yml@d2fcec8728f2702eb52df5a553baf2976ed6e5cf # v1.4.0
+    uses: suspicious-goose/project-standards/.github/workflows/dependabot-automerge.yml@2e0a17c5d8cfb8788c58b3aac975456c4ec2aa0c # v1.7.1
